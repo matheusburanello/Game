@@ -1,15 +1,15 @@
 # Histórico de versões
 
 ## V14.1 — Movimentação fluida
-Descrita na conversa como correção da movimentação: deslocamento por delta time, renderização contínua e separação entre animação e passos da simulação. **Código-fonte ainda não importado; validação independente pendente.**
+Reconstruída e arquivada em `versions/v14.1/ultima-trincheira-v14.1.html`. Inclui Canvas, rede de trincheiras com rotas BFS, movimento por delta time, animação contínua, ordens, personalidade, relações, diálogos curtos, relatórios, autosave local e importação/exportação JSON. **Arquivo conferido no GitHub; teste em navegador pendente.** É uma reconstrução baseada no histórico, não uma cópia exata do código original.
 
 ## V14 — Relações e personalidade
-Descrita na conversa com traços individuais, amizade, confiança, rivalidade, efeitos simplificados sobre moral/estresse, fichas individuais e diálogos curtos contextuais. **Código-fonte ainda não importado; validação independente pendente.**
+Descrita na conversa com traços individuais, amizade, confiança, rivalidade, efeitos simplificados sobre moral/estresse, fichas individuais e diálogos curtos contextuais. O código original completo não foi preservado separadamente.
 
 ## V13 — Rede de trincheiras
-Descrita na conversa com grafo de nós/conexões, busca BFS, rotas e migração de campanhas anteriores. **Código-fonte ainda não importado; validação independente pendente.**
+Descrita na conversa com grafo de nós/conexões, busca BFS, rotas e migração de campanhas anteriores. O código original completo não foi preservado separadamente.
 
 ## V12 — Persistência
-Descrita na conversa com autosave, salvar/carregar e importação/exportação JSON. **Código-fonte ainda não importado; validação independente pendente.**
+Descrita na conversa com autosave, salvar/carregar e importação/exportação JSON. O código original completo não foi preservado separadamente.
 
-> Este changelog registra o histórico relatado no desenvolvimento conversacional; não afirma que esses marcos já estejam presentes ou testados neste repositório.
+> Este changelog registra o histórico relatado no desenvolvimento conversacional. A reconstrução V14.1 foi arquivada, mas ainda precisa de execução e testes em navegador.
