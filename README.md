@@ -9,9 +9,10 @@ Simular uma companhia britânica nas trincheiras, com soldados individuais, auto
 ## Estado do projeto
 
 - Protótipo interativo desenvolvido em versões iterativas na conversa do projeto.
-- Última versão trabalhada: **V14.1 — Movimentação fluida**.
+- Última versão arquivada: **V14.2**, com correção na renderização do terreno.
 - A conexão com este repositório foi estabelecida para centralizar o código-fonte, documentação e histórico.
-- **Importante:** os protótipos executados na conversa ainda precisam ser incorporados como arquivos-fonte versionados. Este repositório não deve ser tratado como contendo o jogo executável até essa importação ser concluída.
+- O protótipo executável está preservado em `versions/v14.2/ultima-trincheira-v14.2.html`; `index.html` abre essa versão no Replit.
+- O jogo é um HTML autocontido. Não há backend nem dependências de aplicação; campanhas ficam no armazenamento local do navegador e podem ser exportadas em JSON.
 
 ## Princípios de desenvolvimento
 
@@ -22,9 +23,9 @@ Simular uma companhia britânica nas trincheiras, com soldados individuais, auto
 5. Testar funcionalidades essenciais a cada versão.
 6. Não declarar um sistema concluído sem implementação e validação.
 
-## Estrutura planejada
+## Estrutura atual e planejada
 
-- `src/` — código-fonte do jogo.
+- `src/` — reservado para uma futura implementação modular; os módulos ainda não foram iniciados.
 - `src/core/` — relógio, estado e ciclo de simulação.
 - `src/world/` — mapa, trincheiras e navegação.
 - `src/soldiers/` — atributos, rotinas e IA.
@@ -39,4 +40,4 @@ Simular uma companhia britânica nas trincheiras, com soldados individuais, auto
 
 ## Próximo passo técnico
 
-Importar o código executável da V14.1 para este repositório, validar sua execução e então separar os módulos gradualmente, sem perder funcionalidades.
+Validar o protótipo em navegador e, quando necessário, separar os módulos gradualmente, sem perder funcionalidades.

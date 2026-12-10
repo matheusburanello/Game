@@ -12,10 +12,10 @@ Descrita na conversa com grafo de nós/conexões, busca BFS, rotas e migração 
 ## V12 — Persistência
 Descrita na conversa com autosave, salvar/carregar e importação/exportação JSON. O código original completo não foi preservado separadamente.
 
-> Este changelog registra o histórico relatado no desenvolvimento conversacional. A reconstrução V14.1 foi arquivada, mas ainda precisa de execução e testes em navegador.
+> Este changelog registra o histórico relatado no desenvolvimento conversacional. A V14.1 é uma reconstrução arquivada; a V14.2 é a versão aberta por padrão no Replit.
 
 
 ## V14.2
 - Corrigida chamada de `ctx.fillRect` no desenho procedural do terreno: faltava o argumento de altura, o que interrompia a renderização do Canvas.
 - Mantidos os sistemas e dados da V14.1; nova versão arquivada em `versions/v14.2/ultima-trincheira-v14.2.html`.
-- Testes: sintaxe JavaScript e execução simulada do ciclo de desenho passaram. Validação visual em navegador real ainda pendente.
+- Testes: sintaxe JavaScript, execução simulada do ciclo de desenho e abertura visual no preview do Replit passaram. Os fluxos interativos ainda precisam de testes de regressão.

@@ -2,7 +2,7 @@
 
 ## Estado atual
 
-O projeto foi prototipado em blocos executáveis na conversa. O código-fonte completo da V14.1 ainda precisa ser extraído e importado para este repositório. Até essa importação e validação, os módulos abaixo são a arquitetura-alvo, não sistemas já implementados.
+O protótipo executável V14.2 está preservado como um arquivo HTML autocontido em `versions/v14.2/`. Os módulos abaixo são a arquitetura-alvo para uma modularização futura; eles ainda não foram implementados em `src/`.
 
 ## Módulos e responsabilidades
 
