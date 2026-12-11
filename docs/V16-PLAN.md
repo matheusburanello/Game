@@ -1,0 +1,111 @@
+# V16.0 — Sobrevivência, Ferimentos e Medicina de Campanha
+
+Status: especificação técnica inicial; implementação ainda não iniciada.
+Base: V15.0 — commit ac54888dca2d945026ffcaf0c73b7462f010f1ea.
+Objetivo: adicionar um ciclo médico persistente à companhia sem remover ou regredir os sistemas existentes.
+
+## 1. Princípios obrigatórios
+
+- Preservar integralmente as versões V14.x e V15.0.
+- Criar uma fonte completa e executável em `versions/v16.0/ultima-trincheira-v16.0.html`.
+- Manter a estética e os sistemas de combate da V15.0; V16 é uma versão de mecânicas, não uma reconstrução visual.
+- Não converter automaticamente saúde baixa ou a atividade transitória "Ferido" em diagnósticos médicos ao migrar campanhas antigas.
+- Todo estado médico deve avançar pelo tempo de simulação, respeitar pausa e delta time e permanecer correto após salvar/recarregar.
+- Toda transição de morte deve ser única, persistente e auditável.
+- Atualizar index, README, arquitetura, changelog e plano de testes somente quando a implementação estiver pronta.
+- Não publicar o jogo sem solicitação explícita.
+
+## 2. Modelo médico
+
+Adicionar a cada soldado um registro médico persistente, separado de `activity`. O modelo deve suportar:
+- Lista de ferimentos com ID estável, tipo, gravidade, localização corporal, origem, horário de ocorrência e estado atual.
+- Estados clínicos explícitos: ferido, sangrando, incapacitado, estabilizado, em evacuação, em tratamento, em recuperação, com sequela e morto.
+- Sangramento, dor, mobilidade/aptidão, risco clínico e necessidade de atendimento, com limites validados.
+- Histórico de intervenções e eventos médicos.
+- Sequelas permanentes somente quando determinadas por regras explícitas e registradas.
+
+A saúde agregada atual deve continuar funcionando e ser coerente com o modelo médico. Não permitir que atividade textual substitua ou apague o registro clínico.
+
+## 3. Ciclo de atendimento
+
+Implementar o fluxo completo:
+1. Impacto de combate cria um ferimento persistente com dados coerentes com o dano recebido.
+2. Ferimentos elegíveis podem causar sangramento, dor, perda de mobilidade ou incapacitação.
+3. Primeiros socorros podem ser prestados por socorrista elegível, com duração, alcance/condições e consumo de suprimentos definidos.
+4. O ferido pode receber ordem de evacuação e utilizar a rede de rotas já existente até o abrigo médico (nó 4).
+5. O posto médico realiza triagem e tratamento com duração, prioridade e consumo de recursos.
+6. Recuperação avança no tempo de campanha e pode resultar em retorno ao serviço, recuperação parcial ou sequela.
+7. Morte permanente registra causa, horário e circunstâncias, atualiza contadores uma única vez e preserva o registro individual.
+
+Não permitir que soldados clinicamente incapacitados continuem lutando ou recebendo ordens incompatíveis com sua condição. Definir comportamento autônomo razoável quando não houver ordem direta.
+
+## 4. Socorristas, recursos e instalações
+
+- Dar função real ao cargo existente de Socorrista.
+- Definir elegibilidade, capacidade e duração do atendimento.
+- Usar `S.medical` como suprimento consumível, com custos explícitos e validação para evitar valores negativos.
+- Transformar o nó 4 em instalação funcional: triagem, fila/prioridade, tratamento e recuperação.
+- Diferenciar primeiros socorros no campo de tratamento no abrigo.
+- Evitar cura instantânea ou consumo invisível de suprimentos.
+
+## 5. Integração com combate e companhia
+
+- Integrar a criação de ferimentos ao ponto central de resolução de projéteis/dano.
+- Manter supressão separada de incapacitação médica.
+- Feridos devem afetar combate, deslocamento, moral, rotinas e disponibilidade da companhia de maneira consistente.
+- Baixas e mortes devem alimentar os sistemas existentes de moral, luto, relações e relatórios, sem duplicar eventos.
+- Evacuação deve reutilizar o grafo de nós, rotas e movimentação existente.
+- Manter os sistemas de inimigos e combate da V15.0 operacionais.
+
+## 6. Tempo, persistência e migração
+
+- Sangramento, primeiros socorros, evacuação, tratamento e recuperação devem usar tempo de simulação, nunca depender da frequência de renderização.
+- Pausar deve congelar processos médicos.
+- Salvamento deve incluir ferimentos, filas, tratamentos, recursos, intervenções e histórico.
+- Criar esquema de campanha 5 com migração explícita de V14.x e V15.0.
+- Campanhas antigas recebem registros médicos vazios por padrão; não inferir diagnósticos.
+- Rejeitar ou avisar sobre esquemas futuros em vez de rebaixar silenciosamente a versão.
+- Testar migração repetida, exportação/importação, autosave, reload, tratamentos em andamento e morte permanente.
+- Resolver a normalização de campos opcionais legados, incluindo `legacyEnemyCounter:null`, sem converter null em zero indevidamente.
+- Definir comportamento de projéteis em voo e combate ativo ao salvar/carregar para impedir dano ou tratamento duplicado.
+
+## 7. Interface
+
+Adicionar informações médicas sem sobrecarregar o mapa:
+- Indicador visual de condição médica do soldado selecionado.
+- Lista de ferimentos e gravidade.
+- Estado de sangramento/incapacitação.
+- Necessidade de primeiros socorros ou evacuação.
+- Estado do posto médico, fila e suprimentos.
+- Histórico/relatório de atendimento e baixas.
+
+A interface deve preservar seleção, ordens e painéis atuais da V15.0.
+
+## 8. Fases propostas da V16.x
+
+- V16.0: modelo médico persistente, ferimentos gerados pelo combate, sangramento, incapacitação, primeiros socorros e fluxo básico de evacuação/tratamento.
+- V16.1: correções e balanceamento após testes, sem adicionar sistemas não validados.
+- V16.2: recuperação, sequelas e histórico médico ampliado, se não couberem com segurança na V16.0.
+- V16.3: integração final, compatibilidade, otimização e testes de regressão, se necessário.
+- Encerramento V16: somente após testes aprovados e commit arquivado.
+
+Os incrementos são condicionais: não criar versões vazias ou artificiais. Cada versão publicada deve conter uma mudança executável, completa, testada e arquivada.
+
+## 9. Critérios de aceite
+
+- Um impacto pode gerar ferimento persistente e estado clínico coerente.
+- Sangramento e incapacitação evoluem pelo tempo de simulação e param quando pausado.
+- Primeiros socorros consomem recursos e registram a intervenção.
+- Evacuação usa rotas existentes e chega ao abrigo médico.
+- O posto médico executa tratamento com fila/prioridade e sem cura instantânea.
+- Recuperação e sequelas seguem regras determinísticas e persistem.
+- Morte é registrada uma única vez e não pode ser revertida por ordens comuns.
+- Moral, relações, luto, combate e relatórios recebem eventos sem duplicação.
+- Salvamento, exportação, importação e reload preservam integralmente o estado médico.
+- Campanhas V14.x/V15.0 migram sem perder dados antigos.
+- Testes de regressão confirmam que seleção, rotas, ordens, combate, pausa, inimigos e interface continuam funcionais.
+- Console sem erros críticos; fonte completa arquivada no GitHub e commit identificado.
+
+## 10. Limites desta especificação
+
+Este documento registra o escopo e os critérios de aceite. Não autoriza, por si só, alterações no código do jogo. A implementação começa na V16.0 e deve seguir o fluxo de versionamento documentado em `docs/WORKFLOW.md`.
