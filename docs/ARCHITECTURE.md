@@ -1,15 +1,31 @@
-# Arquitetura inicial
+# Arquitetura do protótipo
 
 ## Estado atual
 
-O protótipo executável V14.2 está preservado como um arquivo HTML autocontido em `versions/v14.2/`. Os módulos abaixo são a arquitetura-alvo para uma modularização futura; eles ainda não foram implementados em `src/`.
+V15.0 é um HTML autocontido em `versions/v15.0/ultima-trincheira-v15.0.html`, criado a partir da V14.2. `src/` ainda não contém módulos executáveis; os diretórios abaixo continuam sendo uma arquitetura-alvo, não uma descrição da implementação atual. V14.1 e V14.2 permanecem arquivadas sem alterações.
+
+### Sistemas implementados na V15.0
+
+- O estado da campanha usa o esquema 4. Soldados mantêm os campos existentes e recebem supressão, carregador, tempo de recarga e cadência.
+- `enemies` armazena unidades inimigas identificadas, com saúde, supressão, posição, munição e comportamento simples de aproximação/disparo.
+- A ordem de companhia “Engajar inimigos” inicia o combate; “Cessar fogo” interrompe novos disparos. Unidades em movimento ou descansando não disparam.
+- O ciclo de combate usa o delta de tempo dos frames não pausados. Disparos criam projéteis com tempo de viagem visível; a resolução considera distância, supressão, movimento do alvo e uma heurística de cobertura.
+- A cobertura aproxima-se das conexões do mapa atual. Não há visibilidade geométrica, obstáculos balísticos, armas historicamente calibradas ou simulação histórica.
+- Impactos podem reduzir saúde, elevar supressão e causar baixas. A companhia consome cartuchos ao recarregar; unidades inimigas têm reserva local limitada.
+- Relatórios registram engajamentos, impactos e baixas. As relações, diálogos, necessidades, rotas e ordens anteriores continuam no mesmo documento.
+- Importação valida e normaliza campos, inicializa dados novos e converte campanhas V14.1/V14.2 para o esquema 4, mantendo os dados antigos; o contador antigo de inimigos fica em `legacyEnemyCounter`.
+- Salvamento local, autosave e JSON exportado incluem o estado do combate. O Preview abre V15.0; V14.2 continua no caminho original.
+
+### Limites desta etapa
+
+A V15.0 não implementa ferimentos detalhados, recuperação/tratamento no posto médico, psicologia profunda, cadeia de comando, artilharia dinâmica, clima com efeitos, raids, assaults ou operações completas. A ordem médica anterior continua movendo soldados até o nó médico; estoque médico não é consumido. Esses limites são exibidos na interface e não são simulados.
 
 ## Módulos e responsabilidades
 
-- `core/`: estado da campanha, relógio, ciclo de simulação e eventos.
+- `core/`: estado da campanha, relógio, ciclo de simulação e eventos (ainda não modularizados).
 - `world/`: terreno, nós, conexões, pathfinding e navegação.
 - `soldiers/`: identidade, atributos, necessidades, rotinas e decisão individual.
-- `combat/`: detecção, combate, munição, ferimentos e baixas.
+- `combat/`: destino futuro de combate, munição, supressão e baixas; a implementação atual continua embutida no HTML V15.0.
 - `social/`: personalidade, relações, luto e diálogos contextuais.
 - `render/`: Canvas, câmera, terreno, personagens e animações.
 - `ui/`: painéis, ordens, seleção e inspeção.
@@ -17,11 +33,11 @@ O protótipo executável V14.2 está preservado como um arquivo HTML autocontido
 
 ## Regras técnicas
 
-1. Separar o passo fixo da simulação da renderização por frame.
+1. Preservar a separação existente entre passo do relógio, movimento/combate por delta time e renderização por frame.
 2. Movimento deve usar delta time e velocidade em unidades por segundo.
 3. A simulação deve ser reproduzível sempre que possível; centralizar aleatoriedade para permitir testes.
 4. Sistemas devem comunicar-se por estado e eventos definidos, evitando dependências circulares.
-5. Toda mudança de esquema de campanha deve incluir migração e teste de compatibilidade.
+5. Toda mudança de esquema de campanha deve incluir migração e teste de compatibilidade. V15.0 usa esquema 4 e migra campanhas V14.1/V14.2.
 6. Não remover recursos existentes sem decisão explícita e registro no changelog.
 
 ## Política de versões

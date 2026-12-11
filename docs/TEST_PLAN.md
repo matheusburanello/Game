@@ -20,6 +20,21 @@ Executar estes testes após importar o código executável e a cada nova versão
 - Relações só evoluem por interações válidas.
 - Diálogos são ocasionais, curtos e associados a situações plausíveis.
 
+## Combate V15.0
+- Inimigos aparecem como unidades identificáveis com saúde, posição e estado.
+- A ordem de engajamento inicia disparos; cessar fogo impede novos disparos.
+- Projéteis avançam e são resolvidos no tempo da simulação; pausa congela movimento, recarga, supressão e projéteis.
+- Distância, cobertura derivada das trincheiras, supressão e movimento influenciam a chance de acerto.
+- Carregadores recarregam usando a reserva; disparos e recargas reduzem munição; reserva vazia impede nova recarga.
+- Acertos alteram saúde e supressão; impactos fatais registram baixas e atualizam os contadores.
+- Ordens de descanso, defesa, posto médico e alimentação continuam disponíveis durante o ciclo.
+
+## Compatibilidade V15.0
+- Importar campanhas V14.1 e V14.2; confirmar preservação de relógio, soldados, necessidades, relações, relatórios, diálogos e suprimentos.
+- Confirmar inicialização de inimigos, supressão, carregadores, projéteis e estado de combate quando ausentes no esquema antigo.
+- Exportar campanha V15.0, importar novamente e recarregar a página para confirmar persistência do estado.
+- Rejeitar JSON inválido e campanhas com lista de soldados vazia, excessiva ou malformada.
+
 ## Persistência
 - Autosave e salvamento manual.
 - Exportar e importar JSON.
@@ -28,3 +43,25 @@ Executar estes testes após importar o código executável e a cada nova versão
 
 ## Critério de aceite
 Uma versão só é marcada como estável depois de executar os testes aplicáveis e registrar resultados. Testes ainda não executados devem permanecer explicitamente como pendentes.
+
+## Resultado V15.0 — 11 de dezembro de 2026
+
+### Executado no Chromium
+- A raiz do Preview redirecionou para V15.0; Canvas renderizou e a ficha de Arthur abriu ao selecionar o soldado.
+- A exibição de rotas e as ordens de companhia “Manter posição”, “Descansar”, “Reforçar observação” e “Reagrupar” foram acionadas; “Reforçar observação” produziu rotas para os 12 soldados. Descanso e manutenção de posição interromperam as rotas.
+- As ordens individuais de defesa, destino do posto médico e alimentação foram acionadas; alimentação consumiu uma ração.
+- A ordem individual de defesa levou um soldado até o nó 6 e concluiu a rota; a ordem individual de descanso interrompeu o movimento e manteve a posição.
+- Em combate, carregadores usaram a reserva, munição diminuiu, disparos e projéteis avançaram, unidades receberam dano/supressão e baixas inimigas foram contabilizadas. Em uma execução controlada foram observados 32 disparos aliados, 36 acertos totais (incluindo fogo inimigo) e 1 baixa inimiga; o estoque caiu abaixo de 100 cartuchos.
+- Pausar congelou relógio, unidades, supressão, recarga e projéteis; retomar avançou o relógio. Cessar fogo impediu novos disparos.
+- Exportação baixou JSON V15.0; importação, salvamento e recarga restauraram o esquema 4 e os contadores de combate.
+- Campanhas salvas pelas fontes V14.1 e V14.2 foram abertas, importadas na V15.0 e migradas. Relógio, suprimentos, saúde, rota válida, relações, relatórios e diálogos foram verificados; o contador antigo foi mantido em `legacyEnemyCounter`.
+- JSON com lista de soldados vazia foi recusado e não substituiu a campanha existente.
+
+### Checagens estáticas
+- `node --check` validou o JavaScript embutido e `git diff --check` não encontrou erros de whitespace.
+- As fontes de `versions/v14.1/` e `versions/v14.2/` foram comparadas com a branch de base e permanecem idênticas.
+
+### Console e limitações observadas
+- V15.0 abriu sem erros de JavaScript nem respostas HTTP com erro. V14.2 também abriu sem erro durante a verificação.
+- A V14.1 preservada ainda lança `TypeError` no Canvas porque sua chamada `fillRect` passa três argumentos; ela também solicita `/favicon.ico`, que responde 404. Essas ocorrências pertencem à fonte V14.1 anterior e não foram modificadas.
+- A cobertura de V15.0 é uma heurística por distância às conexões do mapa, não simulação balística. Tratamento médico, ferimentos detalhados e os demais sistemas adiados não foram testados porque não foram implementados.

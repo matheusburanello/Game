@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>A Última Trincheira — V15.0</title>
+<style>
+:root{color-scheme:dark;--bg:#20241f;--panel:#2b3029;--line:#4c5547;--text:#e6e2d2;--muted:#aeb4a4;--accent:#c5ad70}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px system-ui,Segoe UI,sans-serif}main{max-width:1100px;margin:auto;padding:16px;display:grid;gap:12px}.top,.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px}.top{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}h1{font-size:19px;margin:0}h2{font-size:15px;margin:0 0 10px}.muted{color:var(--muted);font-size:12px}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.stat{background:#20251f;border:1px solid var(--line);border-radius:8px;padding:9px}.stat b{display:block;font-size:17px}canvas{width:100%;height:auto;display:block;border-radius:8px;background:#474838;touch-action:none}button,.file{background:#343a31;color:var(--text);border:1px solid #59624f;border-radius:7px;padding:8px 10px;cursor:pointer;font-size:12px}button:hover,.file:hover{border-color:var(--accent)}button.active{background:#5a5138;border-color:var(--accent)}.tools,.tabs,.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}.columns{display:grid;grid-template-columns:1fr 1fr;gap:8px}.item{border-bottom:1px solid var(--line);padding:8px 0}.bar{height:6px;background:#171b17;border-radius:5px;overflow:hidden;margin:3px 0 8px}.bar i{display:block;height:100%;background:#b7a36d}.dialog{background:#20251f;border:1px solid var(--line);border-radius:8px;padding:8px;margin-top:7px}.tag{font-size:10px;border:1px solid var(--line);border-radius:20px;padding:2px 6px;color:var(--muted)}input[type=file]{display:none}@media(max-width:650px){.stats{grid-template-columns:repeat(2,1fr)}.columns{grid-template-columns:1fr}}
+</style>
+</head>
+<body><main id="app">
+<header class="top"><div><h1>A Última Trincheira — V15.0</h1><div class="muted">Frente Ocidental · França, 1916 · Companhia britânica</div></div><div><b id="clock">Dia 1 · 06:00</b><div class="muted" id="status">12 homens disponíveis</div></div></header>
+<section class="stats" id="stats"></section>
+<section class="panel"><h2>Setor da companhia</h2><canvas id="map" width="900" height="570"></canvas><div class="tools"><button id="pause">Pausar</button><button id="routes">Mostrar rotas</button><button id="zin">Zoom +</button><button id="zout">Zoom −</button><button id="save">Salvar</button><button id="export">Exportar campanha</button><label class="file" for="import">Importar campanha</label><input id="import" type="file" accept=".json,application/json"></div><p class="muted">Clique em um soldado para inspecionar. Arraste o mapa para mover a câmera.</p></section>
+<nav class="tabs"><button class="active" data-tab="command">Comando</button><button data-tab="company">Companhia</button><button data-tab="relations">Relações</button><button data-tab="reports">Relatórios</button><button data-tab="supplies">Suprimentos</button></nav>
+<section class="panel" id="content"></section>
+<section class="panel"><h2>Vozes da trincheira <span class="muted">· diálogos ocasionais</span></h2><div id="talk"></div></section>
+<footer class="muted" id="saveState">Autosave ativo · campanha local no navegador</footer>
+</main>
+<script>
+(()=>{
+'use strict';
+const $=id=>document.getElementById(id),canvas=$('map'),ctx=canvas.getContext('2d'),KEY='ultima_trincheira_campaign_v12';
+const names=['Arthur Bennett','William Carter','Thomas Hughes','George Miller','Edward Wilson','Jack Thompson','Henry Walker','Albert Davies','Frederick Clark','James Wright','Samuel Evans','Robert Hall'];
+const traits=['Disciplinado','Cauteloso','Sociável','Impulsivo','Experiente','Leal','Reservado','Corajoso','Nervoso','Prático','Protetor','Observador'];
+const jobs=['Cabo','Fuzileiro','Fuzileiro','Fuzileiro','Fuzileiro','Fuzileiro','Fuzileiro','Fuzileiro','Fuzileiro','Fuzileiro','Socorrista','Sinaleiro'];
+const enemyNames=['Otto Weber','Kurt Adler','Friedrich Braun','Ernst Vogel','Paul Richter'];
+const enemyPositions=[[850,145],[875,255],[850,370],[770,75],[770,495]];
+const nodes=[[70,270,'Entrada'],[180,270,'Comunicação oeste'],[285,200,'Posto oeste'],[285,340,'Cruzamento sul'],[390,340,'Abrigo médico'],[390,200,'Comando'],[495,270,'Cruzamento central'],[600,200,'Depósito'],[600,340,'Posto leste'],[705,270,'Cruzamento leste'],[810,270,'Comunicação leste'],[180,110,'Observação oeste'],[495,110,'Metralhadora'],[810,110,'Observação leste'],[495,430,'Reserva']].map(([x,y,n])=>({x,y,n}));
+const edges=[[0,1],[1,2],[1,3],[2,5],[3,4],[4,14],[5,6],[6,7],[6,8],[7,9],[8,9],[9,10],[2,11],[5,12],[7,13],[8,14],[3,6],[6,9]];
+const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
+const makeSoldier=i=>({id:i,name:names[i],rank:jobs[i],job:jobs[i],trait:traits[i],health:100,morale:75+Math.random()*15,stress:15+Math.random()*15,fatigue:10+Math.random()*20,hunger:10,experience:i===0?65:10+Math.random()*35,grief:0,initiative:50,alive:true,node:i,x:nodes[i].x,y:nodes[i].y,route:[],targetNode:null,edgeProgress:0,activity:'Em serviço',speed:36,suppression:0,magazine:0,magazineMax:5,reloadTimer:0,shotTimer:.4+Math.random()*.8});
+const makeEnemy=(id,index)=>({id:'enemy-'+id,name:enemyNames[index%enemyNames.length],health:100,suppression:0,alive:true,x:enemyPositions[index%enemyPositions.length][0],y:enemyPositions[index%enemyPositions.length][1],activity:'Em observação',speed:10,magazine:5,magazineMax:5,ammo:25,reloadTimer:0,shotTimer:1+Math.random()*1.5});
+const makeEnemyRoster=()=>enemyNames.map((_,i)=>makeEnemy(i+1,i));
+let S={version:'15.0',schema:4,day:1,hour:6,minute:0,paused:false,food:80,ammo:100,medical:20,casualties:0,enemy:5,legacyEnemyCounter:null,selected:0,order:'Manter posição',showRoutes:false,zoom:1,camera:{x:0,y:0},soldiers:names.map((_,i)=>makeSoldier(i)),enemies:makeEnemyRoster(),projectiles:[],combat:{active:false,shots:0,hits:0,kills:0,enemyShots:0,lowAmmoReported:false},relations:{},reports:[],dialogues:[],tab:'command',migratedFrom:null};
+let projectileSequence=0;
+const living=()=>S.soldiers.filter(s=>s.alive),get=id=>S.soldiers.find(s=>s.id===id),clock=()=>`D${S.day} ${String(S.hour).padStart(2,'0')}:${String(S.minute).padStart(2,'0')}`;
+function report(text){S.reports.unshift({time:clock(),text});S.reports=S.reports.slice(0,80)}
+function pair(a,b){return [a,b].sort((x,y)=>x-y).join('-')}
+function rel(a,b){return S.relations[pair(a,b)]||(S.relations[pair(a,b)]={friendship:0,trust:0,rivalry:0,interactions:0})}
+function say(a,b,text,type='normal'){S.dialogues.unshift({time:clock(),a:a.name,b:b?.name||'',text,type});S.dialogues=S.dialogues.slice(0,5)}
+function findRoute(start,target){let q=[[start]],seen=new Set([start]);while(q.length){let p=q.shift(),n=p[p.length-1];if(n===target)return p.slice(1);for(const [a,b] of edges){let z=a===n?b:b===n?a:-1;if(z>=0&&!seen.has(z)){seen.add(z);q.push([...p,z])}}}return null}
+function moveTo(s,target){const path=findRoute(s.node,target);if(path){s.route=path;s.targetNode=target;s.edgeProgress=0;s.activity='Em deslocamento'}}
+function position(s){const a=nodes[s.node];if(!s.route.length)return{x:s.x??a.x,y:s.y??a.y};const b=nodes[s.route[0]],p=s.edgeProgress||0;return{x:a.x+(b.x-a.x)*p,y:a.y+(b.y-a.y)*p}}
+function stopMovement(s){const p=position(s);s.route=[];s.targetNode=null;s.edgeProgress=0;s.x=p.x;s.y=p.y}
+const livingEnemies=()=>S.enemies.filter(e=>e.alive&&e.health>0);
+function enemyCount(){return livingEnemies().length}
+function escapeHtml(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function enemyPosition(e){return{x:e.x,y:e.y}}
+function pointSegmentDistance(p,a,b){const dx=b.x-a.x,dy=b.y-a.y,len2=dx*dx+dy*dy;if(!len2)return Math.hypot(p.x-a.x,p.y-a.y);const t=clamp(((p.x-a.x)*dx+(p.y-a.y)*dy)/len2,0,1);return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy))}
+function coverAt(p){let d=Infinity;for(const [a,b] of edges)d=Math.min(d,pointSegmentDistance(p,nodes[a],nodes[b]));if(d<17)return .68;if(d<29)return .48;if(d<44)return .22;return 0}
+function nearestEnemy(p,maxRange=Infinity){let best=null,dist=maxRange;for(const e of livingEnemies()){const d=Math.hypot(e.x-p.x,e.y-p.y);if(d<dist){best=e;dist=d}}return best?{target:best,distance:dist}:null}
+function nearestSoldier(p,maxRange=Infinity){let best=null,dist=maxRange;for(const s of living()){const q=position(s),d=Math.hypot(q.x-p.x,q.y-p.y);if(d<dist){best=s;dist=d}}return best?{target:best,distance:dist}:null}
+function spawnProjectile(owner,target,ownerType,targetType,from,to,distance,hitChance=.58){const moving=targetType==='soldier'&&target.route.length>0;S.projectiles.push({id:'p-'+Date.now()+'-'+(++projectileSequence),ownerId:owner.id,ownerType,targetId:target.id,targetType,x:from.x,y:from.y,fromX:from.x,fromY:from.y,toX:to.x,toY:to.y,elapsed:0,duration:clamp(.16+distance/1000,.16,.72),hitChance:moving?hitChance*.58:hitChance,damage:8+Math.random()*8,suppression:20+Math.random()*10});}
+function movementFrame(dt){if(S.paused)return;for(const s of living()){if(!s.route.length)continue;let progress=s.edgeProgress||0;while(s.route.length){const a=nodes[s.node],b=nodes[s.route[0]],dist=Math.hypot(b.x-a.x,b.y-a.y)||1;progress+=s.speed*dt/dist;if(progress<1)break;progress-=1;s.node=s.route.shift()}s.edgeProgress=progress;const p=position(s);s.x=p.x;s.y=p.y;if(!s.route.length){s.edgeProgress=0;s.targetNode=null;s.activity='Em serviço'}}}
+function setCombat(active){
+if(active&&!enemyCount()){report('Não há unidades inimigas ativas para engajar.');render();return}
+S.combat.active=active;
+if(active){living().forEach(s=>{if(!s.route.length&&s.activity!=='Descansando'&&s.activity!=='Alimentando-se')s.shotTimer=Math.min(s.shotTimer||.5,.5)});report('Ordem da companhia: engajar as unidades inimigas identificadas.')}
+else{living().forEach(s=>{if(s.activity==='Atirando')s.activity='Em serviço'});report('Ordem da companhia: cessar fogo. Projéteis já disparados ainda podem atingir seus alvos.')}
+render()
+}
+function startReload(unit,isEnemy=false){
+if(unit.reloadTimer>0)return;
+const available=isEnemy?unit.ammo:S.ammo;
+if(available<=0){
+if(!isEnemy&&!S.combat.lowAmmoReported){report('Munição esgotada; os soldados não podem recarregar.');S.combat.lowAmmoReported=true}
+return
+}
+unit.reloadTimer=2.4;unit.activity='Recarregando'
+}
+function finishReload(unit,isEnemy=false){
+const available=isEnemy?unit.ammo:S.ammo,rounds=Math.min(unit.magazineMax,available);
+if(rounds<=0)return;
+unit.magazine=rounds;
+if(isEnemy)unit.ammo-=rounds;else{S.ammo-=rounds;if(S.ammo<15)S.combat.lowAmmoReported=false}
+unit.activity='Em combate'
+}
+function resolveProjectile(p){
+const target=p.targetType==='soldier'?S.soldiers.find(s=>s.id===p.targetId):S.enemies.find(e=>e.id===p.targetId);
+if(!target||!target.alive||target.health<=0)return;
+const at=p.targetType==='soldier'?position(target):enemyPosition(target),moved=Math.hypot(at.x-p.toX,at.y-p.toY)>30,cover=coverAt(at);
+const chance=clamp(p.hitChance*(1-cover*.34)*(moved ? .55 : 1),.04,.82);
+if(Math.random()>chance)return;
+const damage=Math.max(3,Math.round(p.damage*(1-cover*.38)));
+target.health=clamp(target.health-damage,0,100);target.suppression=clamp((target.suppression||0)+p.suppression,0,100);
+S.combat.hits++;
+if(p.targetType==='enemy'){
+if(target.health<=0){target.alive=false;target.activity='Baixa';S.combat.kills++;S.enemy=enemyCount();report('Unidade inimiga neutralizada: '+target.name+'.')}
+else{target.activity='Sob fogo';report(target.name+' foi atingido e está sob supressão.')}
+}else{
+target.stress=clamp(target.stress+5,0,100);
+if(target.health<=0){target.alive=false;target.activity='Baixa';target.route=[];target.targetNode=null;S.casualties++;report('Baixa na companhia: '+target.name+'.')}
+else{target.activity='Ferido';report(target.name+' foi atingido; saúde em '+Math.round(target.health)+'%.')}
+}
+}
+function updateProjectiles(dt){
+for(const p of S.projectiles){p.elapsed+=dt;const t=clamp(p.elapsed/p.duration,0,1);p.x=p.fromX+(p.toX-p.fromX)*t;p.y=p.fromY+(p.toY-p.fromY)*t}
+const arrived=S.projectiles.filter(p=>p.elapsed>=p.duration);S.projectiles=S.projectiles.filter(p=>p.elapsed<p.duration);arrived.forEach(resolveProjectile)
+}
+function combatFrame(dt){
+if(S.paused)return;
+for(const s of living())s.suppression=Math.max(0,(s.suppression||0)-2.2*dt);
+for(const e of livingEnemies())e.suppression=Math.max(0,(e.suppression||0)-2.2*dt);
+for(const s of living()){
+if(s.reloadTimer>0){s.reloadTimer=Math.max(0,s.reloadTimer-dt);if(s.reloadTimer===0)finishReload(s);continue}
+if(!S.combat.active||s.route.length||s.activity==='Descansando'||s.activity==='Alimentando-se'||s.suppression>=88)continue;
+const p=position(s),found=nearestEnemy(p,590);if(!found)continue;
+if(s.magazine<=0){startReload(s);continue}
+s.shotTimer=Math.max(0,(s.shotTimer||0)-dt);if(s.shotTimer>0)continue;
+const aim=enemyPosition(found.target),accuracy=clamp(.77-found.distance/1500-s.suppression/230-s.fatigue/500-coverAt(aim)*.18,.14,.78);
+spawnProjectile(s,found.target,'soldier','enemy',p,aim,found.distance,accuracy);s.magazine--;s.activity='Atirando';s.shotTimer=1.7+Math.random()*1.4;S.combat.shots++
+}
+if(S.combat.active)for(const e of livingEnemies()){
+if(e.reloadTimer>0){e.reloadTimer=Math.max(0,e.reloadTimer-dt);if(e.reloadTimer===0)finishReload(e,true);continue}
+if(e.suppression>=92)continue;
+const origin=enemyPosition(e),found=nearestSoldier(origin,560);if(!found)continue;
+const targetAt=position(found.target),dx=targetAt.x-e.x,dy=targetAt.y-e.y,d=Math.hypot(dx,dy)||1;
+if(d>350){const step=Math.min(d-350,e.speed*dt);e.x+=dx/d*step;e.y+=dy/d*step;e.activity='Avançando';continue}
+e.activity='Em combate';
+if(e.magazine<=0){startReload(e,true);continue}
+e.shotTimer=Math.max(0,(e.shotTimer||0)-dt);if(e.shotTimer>0)continue;
+const accuracy=clamp(.62-d/1800-e.suppression/240-coverAt(targetAt)*.22,.1,.64);
+e.magazine--;e.shotTimer=2.4+Math.random()*1.8;S.combat.enemyShots++;
+spawnProjectile(e,found.target,'enemy','soldier',origin,targetAt,d,accuracy)
+}
+updateProjectiles(dt);
+S.enemy=enemyCount()
+}
+function socialTick(){const group=living().filter(s=>!s.route.length);if(group.length<2)return;const a=group[Math.floor(Math.random()*group.length)],near=group.filter(b=>b.id!==a.id&&b.node===a.node);if(!near.length)return;const b=near[Math.floor(Math.random()*near.length)],r=rel(a.id,b.id);r.interactions++;const chance=.4+(a.trait==='Sociável'?.2:0)+(b.trait==='Sociável'?.1:0)-(a.trait==='Reservado'?.12:0);if(Math.random()>=chance)return;
+if(a.trait==='Impulsivo'&&b.trait==='Disciplinado'&&Math.random()<.3){r.rivalry=clamp(r.rivalry+3,0,100);a.stress+=2;b.stress+=2;say(a,b,'Você sempre acha que sabe o que está fazendo?','tension')}else{r.friendship=clamp(r.friendship+2,0,100);r.trust=clamp(r.trust+1,0,100);a.stress=Math.max(0,a.stress-1);b.stress=Math.max(0,b.stress-1);const lines=['Acha que vamos sair daqui antes do Natal?','Guarde um pouco de chá. Vai precisar mais tarde.','Meu irmão escrevia cartas melhores que as minhas.','Pelo menos hoje a chuva deu uma trégua.','Fique perto de mim durante a troca de turno.','Ouvi dizer que teremos sopa quente hoje.'];say(a,b,lines[Math.floor(Math.random()*lines.length)])}}
+function simStep(){if(S.paused)return;S.minute+=5;if(S.minute>=60){S.minute=0;S.hour++;if(S.hour>=24){S.hour=0;S.day++}}
+for(const s of living()){if(s.activity==='Descansando'){s.fatigue=Math.max(0,s.fatigue-.22);s.stress=Math.max(0,s.stress-.08)}else s.fatigue=clamp(s.fatigue+.025,0,100);s.hunger=clamp(s.hunger+.025,0,100);const friends=living().filter(o=>o.id!==s.id&&o.node===s.node&&rel(s.id,o.id).friendship>=25).length;s.morale=clamp(s.morale+(friends?.012:0)-s.grief*.0008-s.stress*.00015,0,100);s.initiative=clamp(50+(s.morale-50)*.45-s.stress*.2-s.fatigue*.18,10,100)}
+if(Math.random()<.16)socialTick();
+if(S.hour===6&&S.minute===0){S.food=Math.max(0,S.food-3);living().forEach(s=>{s.hunger=Math.max(0,s.hunger-18);s.morale=Math.max(0,s.morale-2)})}
+if(S.hour===12&&S.minute===0)living().forEach(s=>{if(S.food>0){S.food--;s.hunger=Math.max(0,s.hunger-25);s.morale=clamp(s.morale+1,0,100)}});
+if(S.hour===18&&S.minute===0)living().forEach(s=>{if(s.hunger>70)s.morale=Math.max(0,s.morale-2)});
+S.enemy=enemyCount()}
+function draw(){ctx.clearRect(0,0,900,570);ctx.save();ctx.translate(450,285);ctx.scale(S.zoom,S.zoom);ctx.translate(-450+S.camera.x,-285+S.camera.y);ctx.fillStyle='#4b4b3c';ctx.fillRect(-1000,-1000,2900,2500);
+for(let i=0;i<450;i++){let x=(i*137)%1100-100,y=(i*83)%750;ctx.fillStyle=i%3?'#575342':'#3c4535';ctx.fillRect(x,y,2+i%5,2+i%5)}
+for(let i=0;i<48;i++){let x=(i*191)%1000-30,y=(i*127)%550;ctx.fillStyle='#36392e';ctx.beginPath();ctx.ellipse(x,y,8+i%12,5+i%8,0,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#71654d';ctx.stroke()}
+ctx.lineCap='square';ctx.lineJoin='miter';ctx.strokeStyle='#292d28';ctx.lineWidth=44;ctx.beginPath();edges.forEach(([a,b])=>{ctx.moveTo(nodes[a].x,nodes[a].y);ctx.lineTo(nodes[b].x,nodes[b].y)});ctx.stroke();ctx.strokeStyle='#806d4e';ctx.lineWidth=31;ctx.stroke();ctx.strokeStyle='#ad976c';ctx.lineWidth=2;ctx.setLineDash([7,7]);ctx.beginPath();edges.forEach(([a,b])=>{ctx.moveTo(nodes[a].x,nodes[a].y);ctx.lineTo(nodes[b].x,nodes[b].y)});ctx.stroke();ctx.setLineDash([]);
+edges.forEach(([a,b])=>{const A=nodes[a],B=nodes[b];for(let t=.2;t<.9;t+=.12){ctx.fillStyle='#806746';ctx.fillRect(A.x+(B.x-A.x)*t-7,A.y+(B.y-A.y)*t-3,14,6)}});
+nodes.forEach(n=>{ctx.fillStyle='#b5a17a';ctx.fillRect(n.x-10,n.y-9,20,18);ctx.fillStyle='#484334';ctx.fillRect(n.x-6,n.y-5,12,10);ctx.fillStyle='#e0d1a8';ctx.font='10px monospace';ctx.textAlign='center';ctx.fillText(n.n,n.x,n.y-20)});
+if(S.showRoutes){ctx.strokeStyle='#e7d28b';ctx.lineWidth=2;living().filter(s=>s.route.length).forEach(s=>{const p=position(s);ctx.beginPath();ctx.moveTo(p.x,p.y);s.route.forEach(n=>ctx.lineTo(nodes[n].x,nodes[n].y));ctx.stroke()})}
+for(const s of living()){const p=position(s),selected=s.id===S.selected,walking=s.route.length>0,bob=walking?Math.sin(performance.now()*.012+s.id)*1.6:Math.sin(performance.now()*.002+s.id)*.4;ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(p.x,p.y+7,8,4,0,0,Math.PI*2);ctx.fill();ctx.save();ctx.translate(p.x,p.y+bob);ctx.fillStyle=s.health<40?'#8c3d31':'#88825d';ctx.fillRect(-5,-6,10,13);ctx.fillStyle='#b5a47c';ctx.fillRect(-4,-11,8,6);ctx.fillStyle='#343e37';ctx.fillRect(-5,-13,10,3);const leg=Math.sin(performance.now()*.014+s.id)*2;ctx.fillStyle='#514e3e';ctx.fillRect(walking?leg-4:-4,4,3,5);ctx.fillRect(walking?-leg+2:2,4,3,5);ctx.restore();if(selected){ctx.strokeStyle='#f2d77b';ctx.lineWidth=2;ctx.beginPath();ctx.arc(p.x,p.y,13,0,Math.PI*2);ctx.stroke()}if(s.suppression>8){ctx.strokeStyle='rgba(239,199,100,.65)';ctx.lineWidth=2;ctx.beginPath();ctx.arc(p.x,p.y,10+s.suppression*.04,0,Math.PI*2);ctx.stroke()}ctx.fillStyle='#fff';ctx.font='10px sans-serif';ctx.textAlign='center';ctx.fillText(s.name.split(' ')[0],p.x,p.y-17)}
+for(const e of livingEnemies()){ctx.fillStyle='rgba(0,0,0,.4)';ctx.beginPath();ctx.ellipse(e.x,e.y+8,10,5,0,0,Math.PI*2);ctx.fill();ctx.fillStyle=e.suppression>55?'#a47a55':'#8f4438';ctx.fillRect(e.x-6,e.y-7,12,16);ctx.fillStyle='#c3b69a';ctx.fillRect(e.x-5,e.y-12,10,6);ctx.fillStyle='#282a27';ctx.fillRect(e.x-6,e.y-14,12,3);ctx.fillStyle='#f0d8ce';ctx.font='9px sans-serif';ctx.textAlign='center';ctx.fillText(e.name.split(' ')[0],e.x,e.y-19);ctx.fillStyle='#30231f';ctx.fillRect(e.x-13,e.y+12,26,3);ctx.fillStyle='#c66b5a';ctx.fillRect(e.x-13,e.y+12,26*clamp(e.health/100,0,1),3);if(e.suppression>8){ctx.strokeStyle='rgba(230,170,100,.65)';ctx.lineWidth=2;ctx.beginPath();ctx.arc(e.x,e.y,12+e.suppression*.04,0,Math.PI*2);ctx.stroke()}}
+for(const p of S.projectiles){ctx.strokeStyle=p.ownerType==='soldier'?'rgba(246,218,141,.9)':'rgba(245,103,83,.9)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(p.x-(p.toX-p.fromX)*.035,p.y-(p.toY-p.fromY)*.035);ctx.stroke()}
+ctx.strokeStyle='rgba(190,205,205,.24)';for(let i=0;i<90;i++){let x=(i*79+performance.now()*.04)%900,y=(i*47+performance.now()*.12)%570;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-4,y+10);ctx.stroke()}ctx.restore()}
+const card=(a,b)=>'<div class="stat"><span class="muted">'+a+'</span><b>'+b+'</b></div>';
+function bar(label,v){return '<div class="muted">'+escapeHtml(label)+' · '+Math.round(v)+'%</div><div class="bar"><i style="width:'+clamp(v,0,100)+'%"></i></div>'}
+function dossier(s){const bonds=living().filter(o=>o.id!==s.id).map(o=>({o,r:rel(s.id,o.id)})).filter(x=>x.r.friendship+x.r.trust+x.r.rivalry>0).sort((a,b)=>b.r.friendship+b.r.trust+b.r.rivalry-a.r.friendship-a.r.trust-a.r.rivalry).slice(0,5);return '<div class="item"><b>'+escapeHtml(s.name)+'</b><div class="muted">'+escapeHtml(s.rank)+' · '+escapeHtml(s.job)+' · '+escapeHtml(s.trait)+'</div></div><div class="columns">'+card('Experiência',Math.round(s.experience)+'%')+card('Iniciativa',Math.round(s.initiative)+'%')+'</div>'+bar('Saúde',s.health)+bar('Moral',s.morale)+bar('Estresse',s.stress)+bar('Fadiga',s.fatigue)+bar('Fome',s.hunger)+bar('Supressão',s.suppression)+bar('Luto',s.grief)+'<div class="muted">Carregador: '+s.magazine+'/'+s.magazineMax+' · '+(s.reloadTimer>0?'recarregando':'')+'</div><h2>Laços pessoais</h2>'+(bonds.map(x=>'<div class="item"><b>'+escapeHtml(x.o.name)+'</b><div class="muted">Amizade '+Math.round(x.r.friendship)+' · Confiança '+Math.round(x.r.trust)+' · Rivalidade '+Math.round(x.r.rivalry)+'</div></div>').join('')||'<p class="muted">Nenhum vínculo significativo ainda.</p>')+'<h2>Ordens individuais</h2><div class="actions"><button data-order="rest" data-id="'+s.id+'">Descansar</button><button data-order="defend" data-id="'+s.id+'">Defender posição</button><button data-order="medical" data-id="'+s.id+'">Posto médico</button><button data-order="eat" data-id="'+s.id+'">Alimentar-se</button></div><p class="muted">O posto médico continua como destino de movimentação. Tratamento e recuperação não fazem parte desta etapa.</p>'}
+function combatDetails(){const enemies=livingEnemies();return '<h2>Combate</h2><p class="muted">'+(S.combat.active?'Engajamento ativo; as unidades escolhem alvos dentro do alcance.':'Combate inativo; inimigos permanecem no setor sem atacar.')+'</p><div class="columns">'+card('Inimigos ativos',enemies.length)+card('Disparos da companhia',S.combat.shots)+card('Acertos',S.combat.hits)+card('Baixas inimigas',S.combat.kills)+'</div>'+((enemies.map(e=>'<div class="item"><b>'+escapeHtml(e.name)+'</b> · '+escapeHtml(e.activity)+'<div class="muted">Saúde '+Math.round(e.health)+'% · Supressão '+Math.round(e.suppression)+'% · posição '+Math.round(e.x)+', '+Math.round(e.y)+'</div>'+bar('Saúde inimiga',e.health)+bar('Supressão inimiga',e.suppression)+'</div>').join(''))||'<p class="muted">Não há unidades inimigas ativas no setor.</p>')}
+function render(){ $('clock').textContent='Dia '+S.day+' · '+String(S.hour).padStart(2,'0')+':'+String(S.minute).padStart(2,'0');$('status').textContent=living().length+' homens disponíveis · '+enemyCount()+' inimigos ativos';$('stats').innerHTML=card('Efetivo',living().length+'/12')+card('Inimigos',enemyCount())+card('Munição',S.ammo+' cartuchos')+card('Moral média',Math.round(living().reduce((a,s)=>a+s.morale,0)/Math.max(1,living().length))+'%');$('pause').textContent=S.paused?'Retomar':'Pausar';$('routes').textContent=S.showRoutes?'Ocultar rotas':'Mostrar rotas';document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===S.tab));const s=get(S.selected);
+if(S.tab==='command')$('content').innerHTML='<h2>Ordens da companhia</h2><div class="actions">'+['Manter posição','Descansar','Reforçar observação','Reagrupar'].map(x=>'<button data-company="'+x+'">'+x+'</button>').join('')+'<button data-combat="'+(S.combat.active?'stop':'start')+'">'+(S.combat.active?'Cessar fogo':'Engajar inimigos')+'</button></div>'+combatDetails()+'<h2 style="margin-top:14px">Soldado selecionado</h2>'+(s?dossier(s):'Selecione um soldado.');
+if(S.tab==='company')$('content').innerHTML='<h2>Efetivo da companhia</h2>'+living().map(x=>'<div class="item"><b>'+escapeHtml(x.name)+'</b><div class="muted">'+escapeHtml(x.rank)+' · '+escapeHtml(x.trait)+' · '+escapeHtml(x.activity)+'</div>'+bar('Saúde',x.health)+bar('Moral',x.morale)+bar('Supressão',x.suppression)+'<button data-inspect="'+x.id+'">Inspecionar</button></div>').join('');
+if(S.tab==='relations')$('content').innerHTML='<h2>Relações entre soldados</h2><p class="muted">Vínculos se formam por interações entre homens próximos.</p>'+Object.entries(S.relations).filter(([k,r])=>r.friendship+r.trust+r.rivalry>0).slice(0,25).map(([k,r])=>{const [a,b]=k.split('-').map(Number);return '<div class="item"><b>'+escapeHtml(get(a)?.name||'Soldado')+' ↔ '+escapeHtml(get(b)?.name||'Soldado')+'</b><div class="muted">Amizade '+Math.round(r.friendship)+' · Confiança '+Math.round(r.trust)+' · Rivalidade '+Math.round(r.rivalry)+' · Interações '+r.interactions+'</div></div>'}).join('')||'<p class="muted">Os primeiros vínculos ainda estão se formando.</p>';
+if(S.tab==='reports')$('content').innerHTML='<h2>Relatórios</h2>'+S.reports.map(r=>'<div class="item"><span class="tag">'+escapeHtml(r.time)+'</span> '+escapeHtml(r.text)+'</div>').join('');
+if(S.tab==='supplies')$('content').innerHTML='<h2>Suprimentos</h2><div class="columns">'+card('Alimentos',S.food)+card('Munição',S.ammo+' cartuchos')+card('Material médico',S.medical)+card('Baixas',S.casualties)+'</div><p class="muted">Munição é consumida ao recarregar. Material médico permanece como estoque; tratamento ainda não está implementado.</p><button id="rations">Distribuir rações</button>';
+$('talk').innerHTML=S.dialogues.map(d=>'<div class="dialog"><div><b>'+escapeHtml(d.a)+(d.b?' e '+escapeHtml(d.b):'')+'</b> <span class="muted">'+escapeHtml(d.time)+'</span></div>'+escapeHtml(d.text)+'</div>').join('')||'<p class="muted">A companhia ainda está em silêncio.</p>';draw()}
+$('app').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.tab){S.tab=b.dataset.tab;render()}if(b.dataset.inspect){S.selected=+b.dataset.inspect;S.tab='command';render()}if(b.dataset.combat){setCombat(b.dataset.combat==='start');return}if(b.dataset.company){S.order=b.dataset.company;living().forEach(s=>{if(S.order==='Descansar'){stopMovement(s);s.activity='Descansando'}else if(S.order==='Reforçar observação')moveTo(s,11+s.id%3);else if(S.order==='Reagrupar')moveTo(s,6);else{stopMovement(s);s.activity='Em serviço'}});report('Diretriz: '+S.order);render()}if(b.dataset.order){const s=get(+b.dataset.id);if(!s)return;if(b.dataset.order==='rest'){stopMovement(s);s.activity='Descansando'}if(b.dataset.order==='defend')moveTo(s,6);if(b.dataset.order==='medical')moveTo(s,4);if(b.dataset.order==='eat'&&S.food>0){S.food--;s.hunger=Math.max(0,s.hunger-40);s.morale=clamp(s.morale+2,0,100);s.activity='Alimentando-se'}report(s.name+' recebeu uma ordem individual.');render()}if(b.id==='rations'){if(S.food>=living().length){S.food-=living().length;living().forEach(s=>{s.hunger=Math.max(0,s.hunger-35);s.morale=clamp(s.morale+2,0,100)});say(living()[0],living()[1],'Finalmente uma refeição decente.');report('Rações distribuídas.')}else report('Alimentos insuficientes.');render()}});
+$('pause').onclick=()=>{S.paused=!S.paused;render()};$('routes').onclick=()=>{S.showRoutes=!S.showRoutes;render()};$('zin').onclick=()=>{S.zoom=clamp(S.zoom+.1,.7,1.7)};$('zout').onclick=()=>{S.zoom=clamp(S.zoom-.1,.7,1.7)};
+let drag=null;canvas.addEventListener('pointerdown',e=>{const r=canvas.getBoundingClientRect(),x=(e.clientX-r.left)*900/r.width,y=(e.clientY-r.top)*570/r.height;drag={x:e.clientX,y:e.clientY,c:{...S.camera},wx:(x-450)/S.zoom+450-S.camera.x,wy:(y-285)/S.zoom+285-S.camera.y,moved:false};canvas.setPointerCapture(e.pointerId)});canvas.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)>5)drag.moved=true;if(drag.moved){S.camera.x=drag.c.x+dx*900/canvas.clientWidth/S.zoom;S.camera.y=drag.c.y+dy*570/canvas.clientHeight/S.zoom}});canvas.addEventListener('pointerup',()=>{if(!drag)return;if(!drag.moved){let best=null,dist=22;living().forEach(s=>{const p=position(s),d=Math.hypot(p.x-drag.wx,p.y-drag.wy);if(d<dist){dist=d;best=s}});if(best){S.selected=best.id;S.tab='command';render()}}drag=null});
+function snapshot(){return {...S,paused:false}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(snapshot()));$('saveState').textContent='Campanha salva automaticamente · '+clock()}catch(e){$('saveState').textContent='Não foi possível salvar no armazenamento local.'}}
+ $('save').onclick=()=>{save();report('Campanha salva manualmente.');render()};$('export').onclick=()=>{const blob=new Blob([JSON.stringify(snapshot(),null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='ultima-trincheira-campanha-v15-0.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
+function number(value,fallback,min,max){const n=Number(value);return Number.isFinite(n)?clamp(n,min,max):fallback}
+function string(value,fallback,max=80){return typeof value==='string'?value.slice(0,max):fallback}
+function validCampaign(d){if(!d||typeof d!=='object'||Array.isArray(d)||!Array.isArray(d.soldiers)||d.soldiers.length<1||d.soldiers.length>40)throw Error('Campanha inválida: a lista de soldados deve conter de 1 a 40 registros.');if(d.soldiers.some(s=>!s||typeof s!=='object'||Array.isArray(s)))throw Error('Campanha inválida: há um registro de soldado malformado.')}
+function safeRoute(route,start){if(!Array.isArray(route))return[];const path=route.slice(0,15);let prev=start;for(const n of path){if(!Number.isInteger(n)||n<0||n>=nodes.length||!edges.some(([a,b])=>(a===prev&&b===n)||(b===prev&&a===n)))return[];prev=n}return path}
+function load(d){
+validCampaign(d);
+const from=string(d.version,'14.1/14.2',20),isV15=from.startsWith('15')||Number(d.schema)>=4;
+const oldEnemyCounter=Number.isFinite(Number(d.legacyEnemyCounter))?Number(d.legacyEnemyCounter):Number.isFinite(Number(d.enemy))?Number(d.enemy):null;
+S={...S,...d,version:'15.0',schema:4,paused:false};
+const usedIds=new Set();
+S.soldiers=d.soldiers.map((x,i)=>{
+const base=makeSoldier(i);let id=Number.isInteger(x.id)&&x.id>=0?x.id:i;while(usedIds.has(id))id++;usedIds.add(id);
+const node=Number.isInteger(x.node)&&x.node>=0&&x.node<nodes.length?x.node:i%nodes.length;
+const health=number(x.health,100,0,100),alive=x.alive!==false&&health>0,route=safeRoute(x.route,node);
+const s={...base,...x,id,name:string(x.name,base.name,60),rank:string(x.rank,base.rank,40),job:string(x.job,base.job,40),trait:string(x.trait,base.trait,40),health,alive,node,route,targetNode:Number.isInteger(x.targetNode)&&x.targetNode>=0&&x.targetNode<nodes.length?x.targetNode:null,edgeProgress:number(x.edgeProgress,0,0,.999),speed:number(x.speed,36,8,90),activity:string(x.activity,alive?'Em serviço':'Baixa',40),morale:number(x.morale,75,0,100),stress:number(x.stress,15,0,100),fatigue:number(x.fatigue,10,0,100),hunger:number(x.hunger,10,0,100),experience:number(x.experience,10,0,100),grief:number(x.grief,0,0,100),initiative:number(x.initiative,50,0,100),suppression:number(x.suppression,0,0,100),magazine:Math.floor(number(x.magazine,0,0,30)),magazineMax:Math.floor(number(x.magazineMax,5,1,30)),reloadTimer:number(x.reloadTimer,0,0,30),shotTimer:number(x.shotTimer,.5,0,30)};
+const p=position(s);s.x=p.x;s.y=p.y;return s
+});
+const defaultEnemies=makeEnemyRoster();
+S.enemies=Array.isArray(d.enemies)?d.enemies.slice(0,30).filter(e=>e&&typeof e==='object'&&!Array.isArray(e)).map((e,i)=>{const base=defaultEnemies[i%defaultEnemies.length],health=number(e.health,100,0,100);return{...base,...e,id:string(e.id,base.id,40),name:string(e.name,base.name,60),health,alive:e.alive!==false&&health>0,suppression:number(e.suppression,0,0,100),x:number(e.x,base.x,-100,1000),y:number(e.y,base.y,-100,670),speed:number(e.speed,10,2,30),activity:string(e.activity,'Em observação',40),magazine:Math.floor(number(e.magazine,5,0,30)),magazineMax:Math.floor(number(e.magazineMax,5,1,30)),ammo:Math.floor(number(e.ammo,25,0,500)),reloadTimer:number(e.reloadTimer,0,0,30),shotTimer:number(e.shotTimer,1,0,30)}}):defaultEnemies;
+if(!S.enemies.length&&!Array.isArray(d.enemies))S.enemies=defaultEnemies;
+S.projectiles=Array.isArray(d.projectiles)?d.projectiles.slice(0,120).filter(p=>p&&typeof p==='object'&&['soldier','enemy'].includes(p.ownerType)&&['soldier','enemy'].includes(p.targetType)).map((p,i)=>({id:string(p.id,'saved-shot-'+i,60),ownerId:p.ownerId,targetId:p.targetId,ownerType:p.ownerType,targetType:p.targetType,x:number(p.x,0,-100,1000),y:number(p.y,0,-100,670),fromX:number(p.fromX,0,-100,1000),fromY:number(p.fromY,0,-100,670),toX:number(p.toX,0,-100,1000),toY:number(p.toY,0,-100,670),elapsed:number(p.elapsed,0,0,5),duration:number(p.duration,.3,.1,5),hitChance:number(p.hitChance,.5,0,1),damage:number(p.damage,10,0,40),suppression:number(p.suppression,20,0,100)})): [];
+S.combat={active:false,shots:0,hits:0,kills:0,enemyShots:0,lowAmmoReported:false,...(d.combat&&typeof d.combat==='object'?d.combat:{})};
+for(const key of ['shots','hits','kills','enemyShots'])S.combat[key]=Math.floor(number(S.combat[key],0,0,10000000));
+S.combat.active=!!S.combat.active;S.combat.lowAmmoReported=!!S.combat.lowAmmoReported;
+S.food=Math.floor(number(d.food,80,0,100000));S.ammo=Math.floor(number(d.ammo,100,0,100000));S.medical=Math.floor(number(d.medical,20,0,100000));S.casualties=Math.floor(number(d.casualties,0,0,100000));
+S.legacyEnemyCounter=oldEnemyCounter;S.enemy=enemyCount();
+S.day=Math.floor(number(d.day,1,1,100000));S.hour=Math.floor(number(d.hour,6,0,23));S.minute=Math.floor(number(d.minute,0,0,59));
+S.zoom=number(d.zoom,1,.7,1.7);S.camera={x:number(d.camera?.x,0,-2000,2000),y:number(d.camera?.y,0,-2000,2000)};
+S.relations={};if(d.relations&&typeof d.relations==='object'&&!Array.isArray(d.relations))for(const [key,r] of Object.entries(d.relations).slice(0,500)){if(!r||typeof r!=='object')continue;S.relations[key]={friendship:number(r.friendship,0,0,100),trust:number(r.trust,0,0,100),rivalry:number(r.rivalry,0,0,100),interactions:Math.floor(number(r.interactions,0,0,1000000))}}
+S.dialogues=Array.isArray(d.dialogues)?d.dialogues.slice(0,5).filter(x=>x&&typeof x==='object').map(x=>({time:string(x.time,clock(),24),a:string(x.a,'Soldado',60),b:string(x.b,'',60),text:string(x.text,'',240),type:string(x.type,'normal',30)})):[];
+S.reports=Array.isArray(d.reports)?d.reports.slice(0,80).filter(x=>x&&typeof x==='object').map(x=>({time:string(x.time,clock(),24),text:string(x.text,'',240)})):[];
+S.selected=Number.isInteger(d.selected)&&get(d.selected)?d.selected:(S.soldiers[0]?.id??0);S.order=string(d.order,'Manter posição',40);S.showRoutes=!!d.showRoutes;S.tab=['command','company','relations','reports','supplies'].includes(d.tab)?d.tab:'command';
+S.migratedFrom=isV15?(d.migratedFrom||null):from;
+report(isV15?'Campanha V15.0 carregada e validada.':'Campanha '+from+' migrada para V15.0; dados antigos preservados e novos campos inicializados.');
+}
+$('import').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{load(JSON.parse(await f.text()));save();render()}catch(err){alert('Erro ao importar: '+err.message)}e.target.value=''});
+try{const old=JSON.parse(localStorage.getItem(KEY)||'null');if(old?.soldiers)load(old)}catch(e){report('Falha ao recuperar o salvamento local.')}
+if(!S.reports.length)report('A companhia assumiu posição na linha britânica.');if(!S.dialogues.length)say(S.soldiers[0],S.soldiers[1],'Mantenha a cabeça baixa, Carter. A manhã ainda nem começou.');
+let last=performance.now(),sim=0,autosave=0,ui=0;function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(!S.paused){movementFrame(dt);combatFrame(dt);sim+=dt;autosave+=dt;while(sim>=1){simStep();sim-=1;ui=1}if(autosave>=20){save();autosave=0}}draw();if(ui){render();ui=0}requestAnimationFrame(frame)}
+render();requestAnimationFrame(frame);
+})();
+</script></body></html>

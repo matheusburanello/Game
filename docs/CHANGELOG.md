@@ -1,5 +1,17 @@
 # Histórico de versões
 
+## V15.0 — Primeiro ciclo funcional de combate
+- Criada `versions/v15.0/ultima-trincheira-v15.0.html` a partir da V14.2; as fontes V14.1 e V14.2 foram mantidas intactas.
+- Adicionadas cinco unidades inimigas com identidade, posição, saúde, supressão, munição e comportamento básico de aproximação e disparo.
+- Adicionadas as ordens “Engajar inimigos” e “Cessar fogo”, recarga de carregadores, consumo da reserva, projéteis com deslocamento visível, acerto probabilístico, dano, supressão e baixas. Descanso e manutenção de posição interrompem rotas ativas.
+- A precisão usa distância, supressão, movimento do alvo e cobertura aproximada pelas conexões de trincheira existentes; isso não pretende reproduzir balística ou doutrina histórica.
+- Importação V14.1/V14.2 migra para esquema 4, normaliza os dados e preserva o antigo contador em `legacyEnemyCounter`; exportação e autosave incluem o novo estado.
+- O posto médico permanece apenas como destino de movimentação. Ferimentos detalhados, tratamento, psicologia profunda, cadeia de comando, artilharia dinâmica, efeitos climáticos e operações completas estão adiados.
+- `index.html` abre V15.0 e mantém V14.2 acessível pelo caminho original.
+- Verificação executada no Chromium: carregamento/Canvas, seleção, rotas, ordens de companhia e individuais, combate, projéteis, munição, pausa, cessar fogo, exportação/importação, recarga da campanha e migração V14.1/V14.2 passaram. A lista detalhada e o erro preexistente da V14.1 estão em `docs/TEST_PLAN.md`.
+- Checagem estática: JavaScript embutido passou em `node --check`; V14.1 e V14.2 continuam sem diferenças em relação às fontes arquivadas.
+- V15.0 e V14.2 abriram sem erros de console ou de rede. Ao abrir a V14.1 preservada, Chromium ainda registra o erro conhecido de `fillRect` com três argumentos e a requisição `/favicon.ico` 404; não alterados para preservar a versão anterior.
+
 ## V14.1 — Movimentação fluida
 Reconstruída e arquivada em `versions/v14.1/ultima-trincheira-v14.1.html`. Inclui Canvas, rede de trincheiras com rotas BFS, movimento por delta time, animação contínua, ordens, personalidade, relações, diálogos curtos, relatórios, autosave local e importação/exportação JSON. **Arquivo conferido no GitHub; teste em navegador pendente.** É uma reconstrução baseada no histórico, não uma cópia exata do código original.
 

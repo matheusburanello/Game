@@ -8,11 +8,12 @@ Simular uma companhia britânica nas trincheiras, com soldados individuais, auto
 
 ## Estado do projeto
 
-- Protótipo interativo desenvolvido em versões iterativas na conversa do projeto.
-- Última versão arquivada: **V14.2**, com correção na renderização do terreno.
-- A conexão com este repositório foi estabelecida para centralizar o código-fonte, documentação e histórico.
-- O protótipo executável está preservado em `versions/v14.2/ultima-trincheira-v14.2.html`; `index.html` abre essa versão no Replit.
-- O jogo é um HTML autocontido. Não há backend nem dependências de aplicação; campanhas ficam no armazenamento local do navegador e podem ser exportadas em JSON.
+- Versão executável atual: **V15.0**, em `versions/v15.0/ultima-trincheira-v15.0.html`; `index.html` abre essa versão no Preview.
+- A **V14.2** e a reconstrução arquivada **V14.1** permanecem disponíveis em seus caminhos originais, sem alterações nesta entrega.
+- A V15.0 acrescenta inimigos com identidade e estado, ordem explícita de engajamento, recarga e consumo de munição, projéteis temporizados visíveis, dano, baixas e supressão.
+- A cobertura é uma regra simples derivada da proximidade das posições às conexões de trincheira existentes. Não representa cálculo histórico ou linha de visão detalhada.
+- O jogo é um HTML autocontido, sem backend e sem dependências de aplicação. Campanhas ficam no armazenamento local e podem ser exportadas ou importadas como JSON; campanhas V14.1/V14.2 são migradas para o esquema V15.0.
+- Ferimentos detalhados, psicologia profunda, cadeia de comando, tratamento médico, artilharia, efeitos climáticos e operações completas permanecem fora desta etapa.
 
 ## Princípios de desenvolvimento
 
@@ -38,6 +39,6 @@ Simular uma companhia britânica nas trincheiras, com soldados individuais, auto
 - `docs/` — arquitetura, decisões e testes.
 - `assets/` — recursos visuais e sonoros.
 
-## Próximo passo técnico
+## Execução e versões
 
-Validar o protótipo em navegador e, quando necessário, separar os módulos gradualmente, sem perder funcionalidades.
+O Preview abre a V15.0 pelo `index.html`. Para abrir a versão anterior diretamente, use `versions/v14.2/ultima-trincheira-v14.2.html`. O fluxo de preservação e validação está descrito em `docs/WORKFLOW.md`; o comportamento atual e seus limites estão em `docs/ARCHITECTURE.md` e `docs/TEST_PLAN.md`.
