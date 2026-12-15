@@ -41,3 +41,12 @@ Descrita na conversa com autosave, salvar/carregar e importação/exportação J
 - Corrigida chamada de `ctx.fillRect` no desenho procedural do terreno: faltava o argumento de altura, o que interrompia a renderização do Canvas.
 - Mantidos os sistemas e dados da V14.1; nova versão arquivada em `versions/v14.2/ultima-trincheira-v14.2.html`.
 - Testes: sintaxe JavaScript, execução simulada do ciclo de desenho e abertura visual no preview do Replit passaram. Os fluxos interativos ainda precisam de testes de regressão.
+
+
+## V16.0 — correções de auditoria (15/12/2026)
+- Ordens coletivas deixam de interromper deslocamentos/atendimentos médicos ativos.
+- Cancelamento de atendimento encerra rotas dos participantes e evita deslocamentos órfãos.
+- Importação rejeita IDs duplicados (incluindo colisões com IDs legados implícitos) antes de modificar o estado da campanha.
+- Registros de baixas são reconciliados com o efetivo; mortes não são revertidas por importação e baixas legadas sem detalhes recebem registro neutro.
+- Registros de morte sem soldado correspondente são ignorados.
+- Testes de execução e navegador destas correções permanecem pendentes.
