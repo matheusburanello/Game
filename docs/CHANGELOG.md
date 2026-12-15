@@ -1,5 +1,15 @@
 # Histórico de versões
 
+## V16.0 — Integração médica inicial (em desenvolvimento)
+- Fonte de trabalho: `versions/v16.0/ultima-trincheira-v16.0.html`, na branch `v16.0-medical-integration`.
+- Integrado o ciclo de primeiros socorros e tratamento ao delta time; adicionada interface médica e fila de atendimento.
+- Adicionados indicadores visuais para socorrista e feridos; histórico médico individual e registro de baixas na aba Medicina.
+- Corrigidos carregamento/migração para esquema 5, persistência da fila e registros médicos, validação básica de campanha e normalização de contador legado nulo.
+- Testes automatizados em harness Node com DOM/Canvas simulados: migração V15.0 para esquema 5, aba médica, criação/conclusão de primeiros socorros, consumo de suprimentos, evacuação/tratamento, persistência da fila, rejeição de esquema futuro e registro único de morte, histórico médico individual e deduplicação de registros de baixa passaram.
+- `node --check` passou para o JavaScript embutido.
+- **Pendente:** abertura e validação visual/funcional em navegador real (Replit/Chrome), testes de regressão de todas as mecânicas V15.0 e balanceamento. Não aprovada como versão estável; branch ainda não integrada à `main`.
+
+
 ## V15.0 — Primeiro ciclo funcional de combate
 - Criada `versions/v15.0/ultima-trincheira-v15.0.html` a partir da V14.2; as fontes V14.1 e V14.2 foram mantidas intactas.
 - Adicionadas cinco unidades inimigas com identidade, posição, saúde, supressão, munição e comportamento básico de aproximação e disparo.

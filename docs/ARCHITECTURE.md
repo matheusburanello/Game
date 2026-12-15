@@ -2,7 +2,7 @@
 
 ## Estado atual
 
-V15.0 é um HTML autocontido em `versions/v15.0/ultima-trincheira-v15.0.html`, criado a partir da V14.2. `src/` ainda não contém módulos executáveis; os diretórios abaixo continuam sendo uma arquitetura-alvo, não uma descrição da implementação atual. V14.1 e V14.2 permanecem arquivadas sem alterações.
+V15.0 permanece a última versão oficial estável na `main`. Uma implementação inicial da V16.0 está em desenvolvimento na branch `v16.0-medical-integration`, com fonte em `versions/v16.0/ultima-trincheira-v16.0.html`; ainda não foi aprovada nem integrada à `main`. `src/` ainda não contém módulos executáveis; o protótipo permanece em HTML autocontido. V14.1, V14.2 e V15.0 permanecem arquivadas sem alterações.
 
 ### Sistemas implementados na V15.0
 
@@ -46,3 +46,13 @@ A V15.0 não implementa ferimentos detalhados, recuperação/tratamento no posto
 - A cada décima versão, priorizar reconstrução visual.
 - Na versão seguinte, retornar ao foco de mecânicas.
 - Mudanças de mecânica devem manter a identidade visual estabelecida, salvo quando a versão for um marco visual.
+
+
+### Sistemas médicos em desenvolvimento na V16.0
+
+- O estado da campanha passa ao esquema 5, com migração de campanhas V14.x/V15.0 e rejeição de esquemas futuros.
+- Soldados recebem ferimentos persistentes, localização corporal, gravidade, sangramento e estado clínico.
+- A aba Medicina apresenta feridos, fila, socorrista e estoque; primeiros socorros e evacuação usam o grafo de trincheiras existente.
+- O abrigo médico (nó 4) executa triagem, fila por prioridade, tratamento com consumo de materiais e recuperação temporizada.
+- O estado da fila médica, ferimentos, histórico individual, mortes e sequência de IDs é serializado; a aba Medicina apresenta histórico recente e registro de baixas.
+- Estes recursos estão em validação; não devem ser considerados estáveis até os testes em navegador e regressão completa.

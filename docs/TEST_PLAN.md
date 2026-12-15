@@ -65,3 +65,27 @@ Uma versão só é marcada como estável depois de executar os testes aplicávei
 - V15.0 abriu sem erros de JavaScript nem respostas HTTP com erro. V14.2 também abriu sem erro durante a verificação.
 - A V14.1 preservada ainda lança `TypeError` no Canvas porque sua chamada `fillRect` passa três argumentos; ela também solicita `/favicon.ico`, que responde 404. Essas ocorrências pertencem à fonte V14.1 anterior e não foram modificadas.
 - A cobertura de V15.0 é uma heurística por distância às conexões do mapa, não simulação balística. Tratamento médico, ferimentos detalhados e os demais sistemas adiados não foram testados porque não foram implementados.
+
+
+## Verificações V16.0 — 15 de dezembro de 2026 (ambiente local simulado)
+
+### Passaram no harness Node com DOM/Canvas simulados
+- JavaScript embutido validado por `node --check`.
+- Migração de campanha V15.0/esquema 4 para V16.0/esquema 5.
+- Aba Medicina e ações de primeiros socorros renderizadas.
+- Ordem de primeiros socorros criada, socorrista deslocado, atendimento concluído e um material médico consumido.
+- Ordem de evacuação criada, paciente e socorrista chegaram ao nó 4, tratamento iniciado/concluído e dois materiais médicos consumidos.
+- Estado de ordem médica em andamento preservado após salvar/carregar.
+- Campo `legacyEnemyCounter: null` não é convertido indevidamente em zero quando não existe valor substituto.
+- Baixa por sangramento registrada uma única vez; contador de baixas atualizado.
+- Histórico médico individual e registro de baixas aparecem na interface e persistem após salvar/carregar.
+- Registros duplicados de morte para o mesmo soldado são deduplicados durante a importação.
+- `legacyEnemyCounter: null` e `enemy: null` permanecem nulos quando não existe contador numérico substituto.
+- Deterioração clínica durante o atendimento não cancela a evacuação do paciente; a rota médica continua até o abrigo.
+- Campanha com esquema futuro rejeitada.
+
+### Pendentes / não cobertos
+- Teste visual em navegador real: pendente; tentativa de Chromium headless neste ambiente não concluiu a captura.
+- Regressão completa de seleção, câmera, rotas, combate, projéteis, pausa, exportação/importação e autosave em navegador real: pendente.
+- Testes de acessibilidade, responsividade em telas pequenas e balanceamento clínico: pendentes.
+- O harness simulado verifica lógica e integração básica, mas não substitui teste real de navegador.

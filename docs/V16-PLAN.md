@@ -1,7 +1,7 @@
 # V16.0 — Sobrevivência, Ferimentos e Medicina de Campanha
 
-Status: especificação técnica inicial; implementação ainda não iniciada.
-Base: V15.0 — commit ac54888dca2d945026ffcaf0c73b7462f010f1ea.
+Status: implementação inicial em andamento na branch `v16.0-medical-integration`; não aprovada para versão estável. Base: V15.0 — commit `ac54888dca2d945026ffcaf0c73b7462f010f1ea`. Fonte de trabalho arquivada em `versions/v16.0/ultima-trincheira-v16.0.html`. Validação visual/funcional em navegador ainda pendente.
+
 Objetivo: adicionar um ciclo médico persistente à companhia sem remover ou regredir os sistemas existentes.
 
 ## 1. Princípios obrigatórios
@@ -109,3 +109,15 @@ Os incrementos são condicionais: não criar versões vazias ou artificiais. Cad
 ## 10. Limites desta especificação
 
 Este documento registra o escopo e os critérios de aceite. Não autoriza, por si só, alterações no código do jogo. A implementação começa na V16.0 e deve seguir o fluxo de versionamento documentado em `docs/WORKFLOW.md`.
+
+
+## 11. Progresso de implementação — 15 de dezembro de 2026
+
+- Integrado o processamento de ordens médicas ao ciclo de frames, com avanço de primeiros socorros e tratamento por delta time.
+- Adicionada aba Medicina com feridos, condição clínica, socorrista disponível, materiais, fila e ações de primeiros socorros/evacuação.
+- Adicionados indicadores visuais de socorrista (braçadeira branca e cruz vermelha, além do símbolo acima do soldado) e marcador de ferimento ativo.
+- Corrigida migração para manter versão 16.0/esquema 5, rejeitar esquemas futuros e normalizar campos médicos persistentes.
+- Salvamento/carregamento agora preserva ferimentos, fila, mortes, histórico médico individual e sequência de IDs; registros de baixa duplicados são deduplicados; corrigida conversão indevida de `legacyEnemyCounter: null`.
+- Incapacitação do paciente não cancela indevidamente a própria evacuação; ordens do socorrista incapacitado são canceladas.
+- Adicionado histórico médico individual de intervenções/eventos e registro de baixas na aba Medicina.
+- **Estado:** integração inicial implementada; testes em navegador real e balanceamento permanecem pendentes. Esta branch não representa aprovação estável.
