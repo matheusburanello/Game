@@ -54,5 +54,5 @@ A V15.0 não implementa ferimentos detalhados, recuperação/tratamento no posto
 - Soldados recebem ferimentos persistentes, localização corporal, gravidade, sangramento e estado clínico.
 - A aba Medicina apresenta feridos, fila, socorrista e estoque; primeiros socorros e evacuação usam o grafo de trincheiras existente.
 - O abrigo médico (nó 4) executa triagem, fila por prioridade, tratamento com consumo de materiais e recuperação temporizada.
-- O estado da fila médica, ferimentos, mortes e sequência de IDs é serializado.
+- O estado da fila médica, ferimentos, histórico individual, mortes e sequência de IDs é serializado; a aba Medicina apresenta histórico recente e registro de baixas.
 - Estes recursos estão em validação; não devem ser considerados estáveis até os testes em navegador e regressão completa.
