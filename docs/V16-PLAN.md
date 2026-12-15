@@ -121,3 +121,13 @@ Este documento registra o escopo e os critérios de aceite. Não autoriza, por s
 - Incapacitação do paciente não cancela indevidamente a própria evacuação; ordens do socorrista incapacitado são canceladas.
 - Adicionado histórico médico individual de intervenções/eventos e registro de baixas na aba Medicina.
 - **Estado:** integração inicial implementada; testes em navegador real e balanceamento permanecem pendentes. Esta branch não representa aprovação estável.
+
+
+## 12. Correções de auditoria — 15 de dezembro de 2026
+
+- Ordens coletivas agora preservam soldados bloqueados por atendimento médico; a diretriz é aplicada aos demais integrantes e o relatório informa quantos foram preservados.
+- O cancelamento de uma ordem médica encerra de forma coordenada as rotas do paciente e do socorrista, fixa suas posições em nós válidos e restaura estados clínicos/atividades compatíveis.
+- A importação valida IDs de soldados antes de alterar a campanha em memória, incluindo IDs implícitos por índice, e rejeita colisões em vez de renumerar silenciosamente referências usadas por filas médicas e relações.
+- A reconciliação de baixas impede que um soldado com registro de morte seja restaurado como vivo; soldados legados já mortos sem registro individual recebem uma anotação neutra, sem inventar causa ou horário. O contador de baixas não fica abaixo do número de registros individuais válidos.
+- Registros de morte que apontam para soldados inexistentes são descartados durante a importação.
+- **Validação destas correções:** revisão de código e atualização da fonte na branch. Testes automatizados pós-correção e execução em navegador ainda pendentes; não considerar estas mudanças aprovadas até a execução dos testes.
