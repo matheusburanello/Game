@@ -78,6 +78,10 @@ Uma versão só é marcada como estável depois de executar os testes aplicávei
 - Estado de ordem médica em andamento preservado após salvar/carregar.
 - Campo `legacyEnemyCounter: null` não é convertido indevidamente em zero quando não existe valor substituto.
 - Baixa por sangramento registrada uma única vez; contador de baixas atualizado.
+- Histórico médico individual e registro de baixas aparecem na interface e persistem após salvar/carregar.
+- Registros duplicados de morte para o mesmo soldado são deduplicados durante a importação.
+- `legacyEnemyCounter: null` e `enemy: null` permanecem nulos quando não existe contador numérico substituto.
+- Deterioração clínica durante o atendimento não cancela a evacuação do paciente; a rota médica continua até o abrigo.
 - Campanha com esquema futuro rejeitada.
 
 ### Pendentes / não cobertos
