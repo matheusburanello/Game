@@ -89,3 +89,18 @@ Uma versão só é marcada como estável depois de executar os testes aplicávei
 - Regressão completa de seleção, câmera, rotas, combate, projéteis, pausa, exportação/importação e autosave em navegador real: pendente.
 - Testes de acessibilidade, responsividade em telas pequenas e balanceamento clínico: pendentes.
 - O harness simulado verifica lógica e integração básica, mas não substitui teste real de navegador.
+
+
+## Regressão específica após correções médicas — pendente de execução
+
+- Emitir uma ordem de evacuação e aplicar “Descansar”, “Manter posição”, “Reforçar observação” e “Reagrupar”; confirmar que paciente e socorrista mantêm o atendimento e a rota médica.
+- Cancelar uma ordem durante aproximação, primeiros socorros e evacuação; confirmar que ambos param em nós válidos, não mantêm referências de ordem e podem receber novas ordens compatíveis.
+- Incapacitar ou eliminar o socorrista durante o atendimento; confirmar cancelamento coordenado, ausência de rota órfã e estado clínico consistente do paciente.
+- Importar campanha com IDs duplicados explícitos e com colisão entre ID explícito e ID implícito; confirmar rejeição sem alterar o estado atual.
+- Importar campanha com soldado vivo e registro de morte correspondente; confirmar que a baixa prevalece.
+- Importar campanha com soldado morto sem registro individual; confirmar criação de registro legado neutro, sem causa inventada.
+- Importar registro de morte que referencia soldado inexistente; confirmar descarte.
+- Confirmar que o contador de baixas não fica abaixo dos registros individuais válidos.
+- Repetir exportação/importação e reload após cada cenário.
+
+Status: os itens acima ainda não foram executados após as correções de 15/12/2026. Testes em navegador real continuam pendentes.
