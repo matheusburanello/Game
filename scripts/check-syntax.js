@@ -4,25 +4,24 @@ const { spawnSync } = require('node:child_process');
 
 const gamePath = path.resolve(__dirname, '../versions/v16.0/ultima-trincheira-v16.0.html');
 const html = fs.readFileSync(gamePath, 'utf8');
-const scripts = [...html.matchAll(/<script\\b[^>]*>([\\s\\S]*?)<\\/script>/gi)];
+const openTag = html.indexOf('<script>');
+const closeTag = html.lastIndexOf('</script>');
 
-if (scripts.length === 0) {
-  console.error('Nenhum bloco JavaScript foi encontrado no HTML.');
+if (openTag < 0 || closeTag <= openTag) {
+  console.error('Bloco JavaScript principal não encontrado no HTML.');
   process.exit(1);
 }
 
-let failed = false;
-scripts.forEach((match, index) => {
-  const result = spawnSync(process.execPath, ['--check', '-'], {
-    input: match[1],
-    encoding: 'utf8'
-  });
-  if (result.status !== 0) {
-    failed = true;
-    console.error(`Erro de sintaxe no bloco JavaScript ${index + 1}:`);
-    console.error(result.stderr || result.stdout);
-  }
+const source = html.slice(openTag + '<script>'.length, closeTag);
+const result = spawnSync(process.execPath, ['--check', '-'], {
+  input: source,
+  encoding: 'utf8'
 });
 
-if (failed) process.exit(1);
-console.log(`Sintaxe JavaScript válida: ${scripts.length} bloco(s) verificado(s).`);
+if (result.status !== 0) {
+  console.error('Erro de sintaxe no JavaScript da V16.0:');
+  console.error(result.stderr || result.stdout);
+  process.exit(1);
+}
+
+console.log('Sintaxe JavaScript válida: bloco principal verificado.');
