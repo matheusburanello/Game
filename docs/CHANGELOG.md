@@ -57,3 +57,10 @@ Descrita na conversa com autosave, salvar/carregar e importação/exportação J
 - Adicionados cenários Playwright para primeiros socorros e para evacuação/tratamento quando o paciente já está no abrigo médico.
 - Os cenários criam uma campanha isolada de teste no armazenamento local do navegador; não usam nem sobrescrevem uma campanha real do usuário.
 - **Status:** arquivos e cenários preparados; execução local e validação dos resultados pendentes.
+
+
+## V16.0 — sincronização do projeto (20/12/2026)
+- Atualizado o `index.html` da branch de desenvolvimento para abrir a V16.0; mantidos links para V15.0 e V14.2.
+- Atualizados README, arquitetura e instruções do Replit para refletir corretamente o escopo médico e o estado de desenvolvimento da V16.0.
+- Reforçado que V15.0 permanece estável na `main`, enquanto V16.0 aguarda execução dos testes e validação visual/funcional.
+- Nenhuma alteração foi integrada à `main` e nenhum deploy foi realizado.
