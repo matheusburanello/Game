@@ -131,3 +131,11 @@ Este documento registra o escopo e os critérios de aceite. Não autoriza, por s
 - A reconciliação de baixas impede que um soldado com registro de morte seja restaurado como vivo; soldados legados já mortos sem registro individual recebem uma anotação neutra, sem inventar causa ou horário. O contador de baixas não fica abaixo do número de registros individuais válidos.
 - Registros de morte que apontam para soldados inexistentes são descartados durante a importação.
 - **Validação destas correções:** revisão de código e atualização da fonte na branch. Testes automatizados pós-correção e execução em navegador ainda pendentes; não considerar estas mudanças aprovadas até a execução dos testes.
+
+
+## 13. Sincronização do projeto com a V16.0 — 20 de dezembro de 2026
+
+- O ponto de entrada `index.html` nesta branch agora abre a V16.0 de desenvolvimento; links de fallback mantêm acesso direto à V15.0 estável e à V14.2.
+- `README.md`, `docs/ARCHITECTURE.md` e `replit.md` foram alinhados com a fonte V16.0, o esquema médico 5, o ambiente Node.js/Playwright e o estado real de validação.
+- A V15.0 continua sendo a última versão estável na `main`; esta atualização não faz merge, não altera a `main` e não publica/deploy o jogo.
+- **Estado:** sincronização documental e ponto de entrada concluídos nesta branch. Testes locais/Chromium e validação visual/funcional continuam pendentes; V16.0 não aprovada.
