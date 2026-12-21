@@ -104,3 +104,17 @@ Uma versão só é marcada como estável depois de executar os testes aplicávei
 - Repetir exportação/importação e reload após cada cenário.
 
 Status: os itens acima ainda não foram executados após as correções de 15/12/2026. Testes em navegador real continuam pendentes.
+
+
+## Testes de navegador preparados — 20 de dezembro de 2026 (pendentes de execução)
+
+Arquivo: `tests/medical-flow.spec.js`.
+
+- Preparar campanha de teste com um ferimento moderado ativo e socorrista disponível, sem alterar os dados de campanha reais do usuário.
+- Primeiros socorros: verificar solicitação, conclusão, registro no histórico e estabilização do sangramento.
+- Evacuação com paciente já no nó do abrigo: verificar transição para triagem/tratamento, consumo de materiais, conclusão e início da recuperação sem cura instantânea.
+- Os testes são executados em Chromium pelo Playwright e ainda precisam ser rodados em uma instalação local com `npm install` e `npx playwright install chromium`.
+
+O teste de fumaça também foi ajustado para corresponder à interface real da V16.0: aba Medicina vazia, Canvas com ID `map` e navegação pelas abas existentes.
+
+**Status:** testes preparados no repositório; não executados nesta etapa. Não considerar aprovados.
