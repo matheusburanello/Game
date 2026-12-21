@@ -139,3 +139,11 @@ Este documento registra o escopo e os critérios de aceite. Não autoriza, por s
 - `README.md`, `docs/ARCHITECTURE.md` e `replit.md` foram alinhados com a fonte V16.0, o esquema médico 5, o ambiente Node.js/Playwright e o estado real de validação.
 - A V15.0 continua sendo a última versão estável na `main`; esta atualização não faz merge, não altera a `main` e não publica/deploy o jogo.
 - **Estado:** sincronização documental e ponto de entrada concluídos nesta branch. Testes locais/Chromium e validação visual/funcional continuam pendentes; V16.0 não aprovada.
+
+
+## 14. Correção de recuperação parcial — 20 de dezembro de 2026
+
+- A recuperação não encerra mais como concluída enquanto a saúde estiver abaixo de 100%.
+- Ao terminar o período inicial com saúde incompleta, o soldado permanece em recuperação e recebe um novo temporizador proporcional à saúde que falta, mantendo ferimentos no estado `recovering`.
+- Ferimentos só são resolvidos, o estado muda para `recovered` e o soldado retorna ao serviço quando a saúde integral é restaurada.
+- **Validação:** correção aplicada à fonte e cenário documentado no plano de testes. Execução automatizada e teste em navegador permanecem pendentes.
