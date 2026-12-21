@@ -17,7 +17,7 @@ button{background:#343a34;color:#eee4d1;border:1px solid #80745e;border-radius:4
 button:hover{background:#505747}.bottom{bottom:16px;left:20px;color:#d0c5b0;font-size:11px;letter-spacing:.04em}
 #status{color:#d3b783}.crosshair{position:fixed;left:50%;top:50%;width:5px;height:5px;border-radius:50%;background:#e4d6b5;opacity:.55;pointer-events:none}
 </style>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js"}}</script>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script>
 </head>
 <body>
 <div id="scene"></div>
@@ -32,7 +32,7 @@ button:hover{background:#505747}.bottom{bottom:16px;left:20px;color:#d0c5b0;font
 <div class="hud bottom">ARRASTE PARA ORBITAR · RODA DO MOUSE PARA ZOOM · SHIFT + ARRASTE PARA PAN</div><div class="crosshair"></div>
 <script type="module">
 import * as THREE from 'three';
-import { OrbitControls } from 'https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/controls/OrbitControls.js';
+import { OrbitControls } from '/node_modules/three/examples/jsm/controls/OrbitControls.js';
 const host=document.querySelector('#scene'),status=document.querySelector('#status');
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x85877c);scene.fog=new THREE.Fog(0x85877c,32,75);
 const camera=new THREE.PerspectiveCamera(34,innerWidth/innerHeight,.1,150);
