@@ -50,3 +50,10 @@ Descrita na conversa com autosave, salvar/carregar e importação/exportação J
 - Registros de baixas são reconciliados com o efetivo; mortes não são revertidas por importação e baixas legadas sem detalhes recebem registro neutro.
 - Registros de morte sem soldado correspondente são ignorados.
 - Testes de execução e navegador destas correções permanecem pendentes.
+
+
+## V16.0 — preparação de testes médicos no navegador (20/12/2026)
+- Corrigidas as verificações do teste de fumaça para usar os seletores e textos realmente presentes na interface V16.0.
+- Adicionados cenários Playwright para primeiros socorros e para evacuação/tratamento quando o paciente já está no abrigo médico.
+- Os cenários criam uma campanha isolada de teste no armazenamento local do navegador; não usam nem sobrescrevem uma campanha real do usuário.
+- **Status:** arquivos e cenários preparados; execução local e validação dos resultados pendentes.
