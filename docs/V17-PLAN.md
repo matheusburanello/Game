@@ -89,3 +89,13 @@ Iniciar a evolução visual de **A Última Trincheira** para um campo de batalha
 - Branch V17.0 criada a partir da branch de desenvolvimento V16.0 após a correção de recuperação parcial.
 - Nenhum código de jogo V16.0 foi alterado nesta branch até o momento.
 - Próximo marco: implementar a prova de conceito visual isolada e medir viabilidade técnica.
+
+
+## Registro de implementação — V17.0-A — 20/12/2026
+
+- Criado protótipo isolado em `prototypes/v17-3d/index.html`, sem alterar a fonte da V16.0.
+- Criado servidor dedicado `scripts/serve-v17.js` e comando `npm run serve:v17`; o servidor de testes V16 permanece inalterado.
+- Cena inicial inclui terreno, trincheira em zigue-zague, sacos de areia, madeira, abrigo, crateras, estacas/arame farpado, soldado placeholder, iluminação, sombras, névoa e câmera com zoom/pan/orbita.
+- Three.js 0.180.0 e OrbitControls são carregados por CDN nesta PoC; avaliar empacotamento local antes da integração.
+- Não integrada à simulação; não altera campanha, save, combate ou medicina.
+- Validação real em navegador e Replit permanece pendente. Estado: protótipo implementado, não aprovado.
