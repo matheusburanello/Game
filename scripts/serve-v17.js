@@ -1,0 +1,3 @@
+const http=require('node:http');const fs=require('node:fs');const path=require('node:path');
+const ROOT=path.resolve(__dirname,'..');const FILE=path.join(ROOT,'prototypes/v17-3d/index.html');const PORT=Number(process.env.PORT||4174);
+http.createServer((req,res)=>{const pathname=new URL(req.url,'http://localhost').pathname;if(pathname!=='/'&&pathname!=='/index.html'){res.writeHead(404).end('Not found');return;}fs.readFile(FILE,(err,data)=>{if(err){res.writeHead(500).end('Prototype unavailable');return;}res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});res.end(data);});}).listen(PORT,'0.0.0.0',()=>console.log('V17 3D prototype at http://localhost:'+PORT));
