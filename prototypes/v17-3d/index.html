@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A Última Trincheira — V17.0-A | Protótipo 3D</title>
+<style>
+:root{color-scheme:dark;font-family:Inter,system-ui,sans-serif;background:#171b19;color:#e8e1d2}
+*{box-sizing:border-box}body{margin:0;overflow:hidden;background:#171b19}
+#scene{position:fixed;inset:0}
+.hud{position:fixed;z-index:2;pointer-events:none;text-shadow:0 2px 8px #000}
+.top{top:18px;left:22px}.top h1{font-size:clamp(17px,2vw,25px);letter-spacing:.12em;margin:0 0 5px}.top p{margin:0;color:#c1b9a8;font-size:12px;letter-spacing:.08em}
+.panel{right:18px;top:18px;width:min(280px,calc(100vw - 36px));padding:15px;background:#171b19d9;border:1px solid #84745c88;border-radius:8px;backdrop-filter:blur(8px);pointer-events:auto}
+.panel h2{font-size:12px;letter-spacing:.14em;color:#c9ad7b;margin:0 0 12px}
+.panel p{font-size:12px;line-height:1.5;color:#d1c9ba;margin:7px 0}
+.controls{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
+button{background:#343a34;color:#eee4d1;border:1px solid #80745e;border-radius:4px;padding:8px 10px;cursor:pointer;font-size:11px}
+button:hover{background:#505747}.bottom{bottom:16px;left:20px;color:#d0c5b0;font-size:11px;letter-spacing:.04em}
+#status{color:#d3b783}.crosshair{position:fixed;left:50%;top:50%;width:5px;height:5px;border-radius:50%;background:#e4d6b5;opacity:.55;pointer-events:none}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js"}}</script>
+</head>
+<body>
+<div id="scene"></div>
+<header class="hud top"><h1>A ÚLTIMA TRINCHEIRA</h1><p>FRENTE OCIDENTAL · FRANÇA · 1916 · PROVA VISUAL V17.0-A</p></header>
+<aside class="hud panel"><h2>OBSERVAÇÃO DE CAMPO</h2>
+<p>Protótipo isolado do renderizador 3D. A simulação V16.0 permanece intacta e não é alterada por esta cena.</p>
+<p><strong>Ambiente:</strong> trincheira britânica em terreno enlameado</p>
+<p><strong>Câmera:</strong> <span id="camera-state">isométrica</span></p>
+<p id="status">Inicializando cena…</p>
+<div class="controls"><button id="zoom-in">ZOOM +</button><button id="zoom-out">ZOOM −</button><button id="reset">REPOSICIONAR</button></div>
+</aside>
+<div class="hud bottom">ARRASTE PARA ORBITAR · RODA DO MOUSE PARA ZOOM · SHIFT + ARRASTE PARA PAN</div><div class="crosshair"></div>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/controls/OrbitControls.js';
+const host=document.querySelector('#scene'),status=document.querySelector('#status');
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x85877c);scene.fog=new THREE.Fog(0x85877c,32,75);
+const camera=new THREE.PerspectiveCamera(34,innerWidth/innerHeight,.1,150);
+camera.position.set(17,20,22);
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.75));renderer.setSize(innerWidth,innerHeight);
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;
+host.appendChild(renderer.domElement);
+const controls=new OrbitControls(camera,renderer.domElement);controls.target.set(0,0,0);controls.enableDamping=true;controls.dampingFactor=.06;controls.minDistance=10;controls.maxDistance=42;controls.maxPolarAngle=Math.PI*.43;controls.minPolarAngle=.2;
+scene.add(new THREE.HemisphereLight(0xd7d9d0,0x4c4030,2.1));
+const sun=new THREE.DirectionalLight(0xffe1b3,3.2);sun.position.set(-12,22,10);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-25;sun.shadow.camera.right=25;sun.shadow.camera.top=25;sun.shadow.camera.bottom=-25;scene.add(sun);
+const mat=(color,roughness=1)=>new THREE.MeshStandardMaterial({color,roughness});
+const earth=mat(0x594936),mud=mat(0x3f3a2e),sandbag=mat(0x9b8968),wood=mat(0x4b3828),metal=mat(0x353a35),uniform=mat(0x4d5948),skin=mat(0xb28b6a),dark=mat(0x292d29);
+function box(parent,x,y,z,sx,sy,sz,material,rot=0){const m=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),material);m.position.set(x,y,z);m.rotation.y=rot;m.castShadow=true;m.receiveShadow=true;parent.add(m);return m}
+function ground(){const g=new THREE.Mesh(new THREE.PlaneGeometry(70,70),mat(0x66543d));g.rotation.x=-Math.PI/2;g.position.y=-.18;g.receiveShadow=true;scene.add(g);
+ for(let i=0;i<90;i++){const r=new THREE.Mesh(new THREE.CircleGeometry(.18+Math.random()*.65,9),mat(i%2?0x514431:0x786044));r.rotation.x=-Math.PI/2;r.position.set((Math.random()-.5)*35,-.165,(Math.random()-.5)*35);r.scale.y=.5;scene.add(r)}
+}
+ground();
+const trench=new THREE.Group();scene.add(trench);
+const path=[[-12,-5],[-6,-5],[-6,-1],[0,-1],[0,4],[6,4],[6,8],[12,8]];
+for(let i=0;i<path.length-1;i++){const [x1,z1]=path[i],[x2,z2]=path[i+1],dx=x2-x1,dz=z2-z1,len=Math.hypot(dx,dz),angle=Math.atan2(-dx,dz),cx=(x1+x2)/2,cz=(z1+z2)/2;
+ const floor=box(trench,cx,-.02,cz,len,.14,1.65,mud,angle);floor.receiveShadow=true;
+ for(const side of [-1,1]){const wall=box(trench,cx+Math.cos(angle)*side*.88,.48,cz+Math.sin(angle)*side*.88,len,.95,.34,earth,angle);
+ for(let n=0;n<Math.floor(len/.72);n++){const t=(n+.5)/Math.floor(len/.72)-.5;box(trench,cx+dx*t+Math.cos(angle)*side*.88,1.01,cz+dz*t+Math.sin(angle)*side*.88,.62,.24,.48,sandbag,angle)}}
+ for(let n=0;n<Math.floor(len/2);n++){const t=(n+.5)/Math.floor(len/2)-.5;box(trench,cx+dx*t,-.08,cz+dz*t,.18,.18,1.45,wood,angle)}
+}
+const bunker=new THREE.Group();scene.add(bunker);box(bunker,-8,.25,1,3.4,.5,2.6,wood,.2);box(bunker,-8,.9,1,3.1,1.1,2.35,earth,.2);box(bunker,-8,1.5,1,3.6,.25,2.8,wood,.2);box(bunker,-8,.55,-.25,.9,.7,.08,dark,.2);
+for(let i=0;i<8;i++){const crater=new THREE.Mesh(new THREE.CylinderGeometry(.8+Math.random()*.7,.9+Math.random()*.7,.16,16),mat(0x3d382d));crater.position.set(-13+Math.random()*27,-.08,-12+Math.random()*24);crater.scale.z=.72;crater.receiveShadow=true;scene.add(crater)}
+// Soldado placeholder: proporções legíveis, sem interferir na simulação.
+const soldier=new THREE.Group();scene.add(soldier);soldier.position.set(-2,.02,-1);
+const body=new THREE.Mesh(new THREE.CapsuleGeometry(.28,.68,4,8),uniform);body.position.y=.72;body.castShadow=true;soldier.add(body);
+const head=new THREE.Mesh(new THREE.SphereGeometry(.22,12,10),skin);head.position.y=1.32;head.castShadow=true;soldier.add(head);
+const helmet=new THREE.Mesh(new THREE.SphereGeometry(.25,12,8,0,Math.PI*2,0,Math.PI/2),mat(0x59604c));helmet.position.y=1.47;helmet.castShadow=true;soldier.add(helmet);
+for(const x of [-.16,.16]){const leg=new THREE.Mesh(new THREE.CylinderGeometry(.09,.11,.52,8),dark);leg.position.set(x,.26,0);leg.castShadow=true;soldier.add(leg)}
+for(const x of [-.34,.34]){const arm=new THREE.Mesh(new THREE.CylinderGeometry(.075,.09,.48,8),uniform);arm.position.set(x,.83,0);arm.rotation.z=x*.7;arm.castShadow=true;soldier.add(arm)}
+// Estacas e arame farpado simplificados.
+for(let i=0;i<9;i++){const x=-11+i*2.7;box(scene,x,.55,-9,.12,1.1,.12,wood);box(scene,x,.55,-9,.12,.08,1.7,metal)}
+const wireMat=new THREE.MeshStandardMaterial({color:0x555a50,metalness:.55,roughness:.65});
+for(let row=0;row<3;row++){const curve=new THREE.CatmullRomCurve3(Array.from({length:40},(_,i)=>new THREE.Vector3(-12+i*.62,.6+Math.sin(i*.9+row)*.18,-9+row*.28)));const wire=new THREE.Mesh(new THREE.TubeGeometry(curve,120,.018,5,false),wireMat);scene.add(wire)}
+const grid=new THREE.GridHelper(50,50,0x9a8c72,0x81765f);grid.position.y=-.17;grid.material.transparent=true;grid.material.opacity=.12;scene.add(grid);
+document.querySelector('#zoom-in').onclick=()=>{camera.position.multiplyScalar(.86);controls.update()};
+document.querySelector('#zoom-out').onclick=()=>{camera.position.multiplyScalar(1.16);controls.update()};
+document.querySelector('#reset').onclick=()=>{camera.position.set(17,20,22);controls.target.set(0,0,0);controls.update()};
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.75))});
+let frames=0;function animate(){requestAnimationFrame(animate);controls.update();renderer.render(scene,camera);if(++frames===2)status.textContent='Cena 3D renderizada';}animate();
+</script>
+</body></html>
