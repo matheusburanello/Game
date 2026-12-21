@@ -118,3 +118,13 @@ Arquivo: `tests/medical-flow.spec.js`.
 O teste de fumaça também foi ajustado para corresponder à interface real da V16.0: aba Medicina vazia, Canvas com ID `map` e navegação pelas abas existentes.
 
 **Status:** testes preparados no repositório; não executados nesta etapa. Não considerar aprovados.
+
+
+## Recuperação médica — regressão adicionada em 20/12/2026 (pendente)
+
+- Iniciar recuperação de um soldado com saúde abaixo de 100%; ao terminar o primeiro período, confirmar que ele permanece em estado `recovering`, com atividade de recuperação e temporizador recalculado para a saúde restante.
+- Confirmar que os ferimentos não são marcados como resolvidos enquanto a saúde estiver abaixo de 100%.
+- Confirmar que a recuperação só passa para `recovered`, encerra os ferimentos em recuperação e libera o retorno ao serviço quando a saúde chega a 100%.
+- Salvar e recarregar durante a recuperação prolongada; confirmar persistência de saúde, ferimentos e temporizador.
+
+Status: correção implementada na fonte; regressão ainda não executada.
