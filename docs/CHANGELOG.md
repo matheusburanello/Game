@@ -64,3 +64,9 @@ Descrita na conversa com autosave, salvar/carregar e importação/exportação J
 - Atualizados README, arquitetura e instruções do Replit para refletir corretamente o escopo médico e o estado de desenvolvimento da V16.0.
 - Reforçado que V15.0 permanece estável na `main`, enquanto V16.0 aguarda execução dos testes e validação visual/funcional.
 - Nenhuma alteração foi integrada à `main` e nenhum deploy foi realizado.
+
+
+## V16.0 — recuperação médica consistente (20/12/2026)
+- Corrigida a conclusão prematura da recuperação: saúde abaixo de 100% mantém o soldado em recuperação, com temporizador recalculado conforme a saúde restante.
+- Ferimentos só são resolvidos e o retorno ao serviço só ocorre quando a saúde integral é restaurada.
+- Adicionados casos de regressão ao plano de testes. Execução pendente; V16.0 ainda não aprovada.
