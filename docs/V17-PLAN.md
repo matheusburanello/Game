@@ -99,3 +99,13 @@ Iniciar a evolução visual de **A Última Trincheira** para um campo de batalha
 - Three.js 0.180.0 e OrbitControls são carregados por CDN nesta PoC; avaliar empacotamento local antes da integração.
 - Não integrada à simulação; não altera campanha, save, combate ou medicina.
 - Validação real em navegador e Replit permanece pendente. Estado: protótipo implementado, não aprovado.
+
+
+## Registro técnico — dependência local — 20/12/2026
+
+- Three.js fixado em 0.180.0 como dependência de produção em `package.json`.
+- Import map e OrbitControls alterados para caminhos servidos pelo próprio projeto; removida dependência de CDN durante a execução.
+- Servidor dedicado V17 atualizado para servir apenas o protótipo e os arquivos sob `node_modules`, com tipos MIME JavaScript e validação de caminho.
+- A instalação inicial requer acesso ao registry npm (`npm install`); depois, a execução da cena não faz requisições a CDN.
+- Não foi gerado `package-lock.json` porque o ambiente de edição GitHub não executa npm. Deve ser gerado e commitado ao rodar `npm install` no ambiente local/Replit.
+- Testes de navegador e validação visual continuam pendentes; a alteração de arquitetura não significa aprovação da cena.
