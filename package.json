@@ -3,12 +3,17 @@
   "version": "16.0.0",
   "private": true,
   "description": "Ambiente local de execução e testes de A Última Trincheira",
-  "engines": { "node": ">=20" },
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "serve": "node scripts/serve.js",
     "check:syntax": "node scripts/check-syntax.js",
     "test:e2e": "playwright test",
-    "test": "npm run check:syntax && npm run test:e2e"
+    "test": "npm run check:syntax && npm run test:e2e",
+    "serve:v17": "node scripts/serve-v17.js"
   },
-  "devDependencies": { "@playwright/test": "^1.56.1" }
+  "devDependencies": {
+    "@playwright/test": "^1.56.1"
+  }
 }
