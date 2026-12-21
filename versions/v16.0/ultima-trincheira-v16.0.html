@@ -164,7 +164,20 @@ function medicalTick(){
  for(const s of living()){
   if(s.recoveryRemainingMinutes>0){
    s.health=clamp(s.health+1,0,100);s.recoveryRemainingMinutes=Math.max(0,s.recoveryRemainingMinutes-5);
-   if(s.recoveryRemainingMinutes===0){for(const injury of s.injuries)if(injury.status==='recovering')injury.status='resolved';s.medicalStatus='recovered';medicalEvent(s,'Recuperação concluída','Retorno ao serviço.');s.activity='Em serviço';for(const order of S.medicalQueue)if(order.patientId===s.id&&order.status==='recovering')order.status='completed';report('Recuperação básica concluída para '+s.name+'.')}
+   if(s.recoveryRemainingMinutes===0){
+    if(s.health<100){
+     s.recoveryRemainingMinutes=(100-s.health)*5;
+     s.medicalStatus='recovering';s.activity='Recuperando-se';
+     medicalEvent(s,'Recuperação prolongada','Recuperação parcial; '+Math.round(s.health)+'% de saúde. O repouso continua.');
+     report(s.name+' permanece em recuperação parcial ('+Math.round(s.health)+'% de saúde); repouso prolongado necessário.')
+    }else{
+     for(const injury of s.injuries)if(injury.status==='recovering')injury.status='resolved';
+     s.medicalStatus='recovered';medicalEvent(s,'Recuperação concluída','Saúde integral restaurada; retorno ao serviço.');
+     s.activity='Em serviço';
+     for(const order of S.medicalQueue)if(order.patientId===s.id&&order.status==='recovering')order.status='completed';
+     report('Recuperação concluída para '+s.name+'; saúde integral restaurada.')
+    }
+   }
   }
   const bleeding=s.injuries.filter(i=>i.status==='active'&&i.bleedingRate>0).reduce((total,i)=>total+i.bleedingRate,0);
   if(bleeding>0){s.health=Math.max(0,s.health-Math.min(30,bleeding)*5/60);if(s.health<=0){recordDeath(s,'sangramento de ferimentos');continue}if(s.health<=25&&!s.incapacitated)incapacitate(s,'sangramento e saúde crítica')}
