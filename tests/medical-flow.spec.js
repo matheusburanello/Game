@@ -93,7 +93,7 @@ test('evacuação no abrigo inicia tratamento, consome dois materiais e não cur
 
   await page.getByRole('button', { name: 'Medicina', exact: true }).click();
   await expect(page.getByText(patientName, { exact: true })).toBeVisible();
-  await expect(page.getByText(/Atendimento: recovering/)).toBeVisible();
+  await expect(page.getByText(/Estado médico: recovering/)).toBeVisible();
   await expect(page.getByText(/recuperação restante/)).toBeVisible();
   await expect(page.getByText(/Tratamento concluído/)).toBeVisible();
 });
